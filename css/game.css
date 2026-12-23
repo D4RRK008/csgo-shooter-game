@@ -312,3 +312,15 @@ body:not(.touch).range #hint{top:auto;bottom:18px}.range #touch #t-use{left:calc
 body.touch #kbadge{bottom:calc(max(10px,env(safe-area-inset-bottom)) + 88px);width:190px}body.touch .kb{grid-template-columns:58px minmax(0,1fr);column-gap:8px;justify-items:start;text-align:left}body.touch .kb svg{width:58px;height:54px;grid-row:1/3}body.touch .kb b{font-size:15px;margin:0;align-self:end}body.touch .kb span{font-size:12px;line-height:1.15;align-self:start}
 @media(max-width:640px) and (orientation:landscape){body.touch #kbadge{left:45.5%}}
 @media(prefers-reduced-motion:reduce){.kb .core,.kb .wing,.kb .pip,.kb .ring,.kb .crown,.kb .ray{animation:none}.kb .ring{display:none}}
+
+/* customize HUD */
+[data-off]{display:none!important}#hedopen{width:100%}
+#hedbg{position:fixed;inset:0;z-index:1;background:#33211d;touch-action:none}.hudlive #hedbg{background:rgba(31,10,8,.5)}
+#hedbar{position:fixed;z-index:14;left:50%;top:50%;transform:translate(-50%,-50%);width:264px;background:var(--bone);color:var(--ink);border-radius:6px;padding:0 10px 10px;display:grid;gap:8px;box-shadow:0 6px 24px rgba(0,0,0,.5);transition:opacity .12s}
+#hedgrip{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:40px;touch-action:none;cursor:grab}#hedgrip h3{margin:0;font-size:16px;line-height:1.1}#hedgrip span{width:30px;height:12px;border:solid rgba(31,18,16,.45);border-width:2px 0;flex:none}
+#hedin{display:grid;gap:6px}#hedin p{font-size:15px;line-height:1.3}#hedin .hw{color:#a8141a;font-size:14px;font-weight:600}#hedin .hw:empty{display:none}#hedin label{display:grid;grid-template-columns:1fr auto;font-size:14px;font-weight:600}#hedin input{grid-column:1/-1;width:100%;height:26px;margin:0;touch-action:none}
+#hedbar .hr{display:flex;gap:5px}#hedbar .hr button{flex:1;min-height:40px;padding:4px 6px;font-size:14px;color:var(--bone);background:#5a3f38}#hedbar .hr .pri{background:var(--red)}
+.hudedit #hud>:not([data-hi]):not(#cross){visibility:hidden}.hudedit #touch [data-hi],.hudedit #hud [data-hi]{pointer-events:auto;touch-action:none;outline:1.5px dashed rgba(255,255,255,.6);outline-offset:1px;cursor:grab}.hudedit #touch [data-sel],.hudedit #hud [data-sel]{outline:2.5px solid #ffc42e}
+.hudedit #touch button[data-hi]{display:grid!important}.hudedit #touch #t-buy{display:flex!important}.hudedit #cards{display:flex!important}.hudedit #kbadge,.hudedit #stick,.hudedit #radar,.hudedit #cash{display:block!important}.hudedit #vit,.hudedit #top{display:flex!important}.hudedit #feed{display:grid!important}.hudedit [data-off]{opacity:.28!important;outline-style:dotted!important}
+.hudedit .kb,.hudedit .kb *{animation:none!important}.hudedit .kb .ring{display:none}.hudedit #radar{background:rgba(38,16,13,.8)}.hudgrab #hedbar{opacity:.12;pointer-events:none}.hudedit #chat{display:none}
+.hudedit #touch{pointer-events:none}
