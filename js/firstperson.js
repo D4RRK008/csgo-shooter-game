@@ -23,12 +23,12 @@ const FP = {
   },
   build(e, inner) {
     const left = new THREE.Group(); inner.add(left); inner.userData.left = left; // the left hand and arm move as one when reloading
-    const id = e.held, cfg = e.cfg, H = this.hands(id, cfg.gloves === 'none' ? cfg.skin : cfg.gloves);
+    const id = e.held, cfg = e.cfg, H = this.hands(id, cfg.gloves === 'none' ? cfg.skin : cfg.gloves, cfg.gloves !== 'none');
     for (const [s, P] of [['r', e.av.parts.armR], ['l', e.av.parts.armL]]) {
       const w = H[s], L = H[s.toUpperCase()]; if (!w || !P.children[0].visible) { for (const q of L) q.dispose(); continue; }
-      const m = new THREE.Mesh(crisp(mergeGeo(L)), VC); m.userData.fp = 'hand' + s; (s === 'l' ? left : inner).add(m); if (s === 'l') { m.geometry.computeBoundingBox(); const b = m.geometry.boundingBox; left.userData.c = [(b.min.x + b.max.x) / 2, b.min.y + .02, (b.min.z + b.max.z) / 2]; }
-      const g = new THREE.Group(), A = new THREE.Vector3(...w.at), D = new THREE.Vector3(...w.to).sub(A).normalize(), k = .4 * .235 / e.av.D.aw * (e.av.D.aw < .2 ? .92 : 1), len = s === 'l' ? .95 : .62; // arm: hand end at A, running along D
-      g.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), D); g.scale.set(k, len, k); g.position.copy(A).addScaledVector(D, .63 * len); const SL = e.av.sleeve('arm' + s.toUpperCase()); for (const q of SL) { const n = q.clone(); n.castShadow = false; if (q === SL[0]) n.userData = { fp: 'arm' + s }; n.material = q.material; g.add(n); } (s === 'l' ? left : inner).add(g); (inner.userData.arms ||= []).push({ g, A, D, len, s });
+      const m = new THREE.Mesh(L[0].name === 'done' ? L[0] : crisp(mergeGeo(L)), VC); m.userData.fp = 'hand' + s; (s === 'l' ? left : inner).add(m); if (s === 'l') { m.geometry.computeBoundingBox(); const b = m.geometry.boundingBox; left.userData.c = [(b.min.x + b.max.x) / 2, b.min.y + .02, (b.min.z + b.max.z) / 2]; if (H.cl) left.userData.c = H.cl; }
+      const g = new THREE.Group(), A = new THREE.Vector3(...w.at), D = new THREE.Vector3(...w.to).sub(A).normalize(), SL = e.av.sleeve('arm' + s.toUpperCase()), real = SL[0].userData.real, k = real || .4 * .235 / e.av.D.aw * (e.av.D.aw < .2 ? .92 : 1), len = real ? real * (s === 'l' ? 1.2 : 1) : s === 'l' ? .95 : .62; // arm: hand end at A, running along D
+      g.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), D); if (real) A.addScaledVector(D, .045); /* cuffs clear the grip */ g.scale.set(k, len, k); g.position.copy(A).addScaledVector(D, .63 * len); for (const q of SL) { const n = q.clone(); n.castShadow = false; if (q === SL[0]) n.userData = { fp: 'arm' + s }; n.material = q.material; g.add(n); } (s === 'l' ? left : inner).add(g); (inner.userData.arms ||= []).push({ g, A, D, len, s });
     }
   },
   /* own body: arms and head are drawn as ghosts, the rest steps back so the eyes sit in front of the chest */

@@ -39,7 +39,7 @@ const Knife = {
     this.P ||= this.poses(); const claw = gun.userData.fx === FX.moon, V = inner.userData.knife = { claw, gun, arm: {} };
     for (const [n, s, P] of [['R', 1, e.av.parts.armR], ['L', -1, e.av.parts.armL]]) {
       if (!P.children[0].visible) { if (n === 'R') { V.R = { root: new THREE.Group(), F: [], T: [], s }; inner.add(V.R.root); } continue; }
-      const h = V[n] = this.hand(s, e.cfg), g = V.arm[n] = new THREE.Group(), k = .345 * .235 / e.av.D.aw * (e.av.D.aw < .2 ? .92 : 1); inner.add(h.root, g); g.scale.set(k, .95, k);
+      const h = V[n] = this.hand(s, e.cfg), g = V.arm[n] = new THREE.Group(), k = .345 * .235 / e.av.D.aw * (e.av.D.aw < .2 ? .92 : 1); inner.add(h.root, g); { const r = e.av.sleeve('arm' + n)[0].userData.real; r ? g.scale.set(r * .92, r, r * .92) : g.scale.set(k, .95, k); }
       for (const q of e.av.sleeve('arm' + n)) { const m = q.clone(); m.castShadow = false; m.userData = { kn: 'arm' + n }; m.material = q.userData.mat0 || q.material; m.position.y += .63; g.add(m); }
     }
     V.R.root.add(gun); // the knife follows the right hand
