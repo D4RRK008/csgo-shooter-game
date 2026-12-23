@@ -3,7 +3,7 @@ const Inspect = {
   t0: -9, k: 0, T: 3.4,
   can(e) { const w = Game.gun(e), g = G[e.cur]; return !g.nade && e.held !== 'bomb' && !(w && w.mag < g.mag && w.res > 0); }, // nothing to reload, so the button inspects
   get own() { const f = Game.vmGun && Game.vmGun.userData.fx; return f && f.inspect || null; }, // a skin can bring its own inspection
-  get len() { const o = this.own; return o ? o.T : this.T; },
+  get len() { const o = this.own, K = Game.vmIn && Game.vmIn.userData.knife; if (K) return (K.t0 === this.t0 && K.looked || Knife.LOOK[K.kind][0]).T; return o ? o.T : this.T; },
   start(e) { if (e !== Game.me || !e.alive || e.held === 'bomb' || e.reload || e.scoped || Game.t - this.t0 < this.len || Game.t < e.next) return; this.t0 = Game.t; Snd.click(1500, .08); },
   press(e) { if (e.alive) this.can(e) ? this.start(e) : Game.startReload(e); },
   stop() { this.t0 = -9; },

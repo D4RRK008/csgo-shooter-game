@@ -11,10 +11,10 @@ for (int i = 0; i < 3; i++) { float k = float(i), h = .016 - k * .013 + .0052 * 
   const bar = (z0, y0, z1, y1, t, w, c) => { const l = Math.hypot(z1 - z0, y1 - y0), a = -(y1 - y0) / l * t, b = (z1 - z0) / l * t; return oP(w, [[z0 + a, y0 + b], [z1 + a, y1 + b], [z1 - a, y1 - b], [z0 - a, y0 - b]], c, 0, .0006); };
   const top = z => .012 - (z - .15) * .1, low = z => top(z) - .034, L = []; // corset lacing along the stock
   for (let i = 0; i < 5; i++) { const a = .152 + i * .022, b = a + .022; L.push(bar(a, low(a), b, top(b), .0016, .0475, 'l'), bar(a, top(a), b, low(b), .0016, .0475, 'l')); }
-  for (let i = 0; i < 6; i++) { const a = .152 + i * .022; for (const f of [top, low]) for (const s of [-1, 1]) L.push(oO(.0034, s * .0236, f(a), a, 's')); }
+  for (let i = 0; i < 6; i++) { const a = .152 + i * .022; for (const f of [top, low]) L.push(oP(.05, Array.from({ length: 6 }, (_, j) => [a + Math.cos(j / 6 * TAU) * .0036, f(a) + Math.sin(j / 6 * TAU) * .0036]), 's', 0, .0008)); }
   extra('tide', { trace: ['#ead9ff', '#8a35e0', .035, .22], embers: ['#8a35e0', '#c79aff', '#5e2396'], C: { ...FX.tide.C, r: '#7a35c0', l: '#a864ec' } }, [
     ...L, bat(-.112, .049, 1.1, .0545, 's'), moon(.062, .043, .013, .053, 's'), { ...bat(-.352, .013, .62, .0625, 's'), mv: 1 },
     oP(.047, [[.294, .04], [.3, .04], [.302, -.082], [.296, -.08]], 'r', 0, .002),
     // moon charm on a short chain
-    ...row(4, i => oO(.0032, .0285, -.006 - i * .0075, -.15, i % 2 ? 's:.75' : 's')), moon(-.153, -.048, .014, .005, 's', .0285), oO(.0046, .0285, -.048, -.147, 'l') ]);
+    ...row(4, i => oP(.005, Array.from({ length: 6 }, (_, j) => [-.15 + Math.cos(j / 6 * TAU) * .0034, -.006 - i * .0075 + Math.sin(j / 6 * TAU) * .0034]), i % 2 ? 's:.75' : 's', .0285, .0008)), moon(-.153, -.048, .014, .005, 's', .0285), oO(.0046, .0285, -.048, -.147, 'l') ]);
 }
