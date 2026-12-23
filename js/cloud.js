@@ -16,10 +16,11 @@ const Cloud = {
     } catch (e) { this.down = true; Bank.set('off'); this.say("Accounts can't be reached right now. You can still play as a guest."); Account.fresh(); }
   },
   async enter(u) {
-    if (this.user) return; this.user = u; Bank.set('load'); this.draw(); let boss = false; try { boss = (await this.db.doc('owners/' + u.uid).get()).exists; } catch (e) { /* not the owner, or offline */ }
-    if (this.user === u) Bank.connect(this.db, u.uid, boss, () => { Bank.write = false; Bank.set('off'); this.say("Your saved progress can't be reached right now. Reload the page to try again."); Account.fresh(); });
+    if (this.user) return; this.user = u; Bank.set('load'); this.draw(); let boss = false; try { boss = (await this.db.doc('owners/' + u.uid).get()).exists; } catch (e) { if (this.shut(e)) this.say(this.RULES); }
+    if (this.user === u) Bank.connect(this.db, u.uid, boss, e => { Bank.write = false; Bank.set('off'); this.say(this.shut(e) ? this.RULES : "Your saved progress can't be reached right now. Reload the page to try again."); Account.fresh(); });
   },
   exit() { Bank.write = false; Account.ready = false; this.user = null; Account.wipe(); store.set('uid', null); location.reload(); }, // the next person on this browser starts clean
+  RULES: "The database is refusing this account, so nothing can be saved or unlocked. The game's owner needs to publish the rules from firestore.rules in Firebase.", shut: e => !!e && e.code === 'permission-denied',
   say(t) { $('clmsg').textContent = t; },
   why(e) {
     const c = String(e && e.code || '').replace('auth/', ''); return { 'email-already-in-use': 'That email already has an account. Log in instead.', 'invalid-email': "That email address doesn't look right.", 'weak-password': 'Pick a longer password, at least 8 characters.', 'password-does-not-meet-requirements': 'Pick a stronger password, with a mix of letters and numbers.', 'too-many-requests': 'Too many tries. Wait a few minutes, then try again.', 'network-request-failed': "Can't connect. Check your internet and try again.", 'user-disabled': 'This account has been turned off.', 'operation-not-allowed': "Sign-up isn't switched on yet." }[c]
@@ -44,10 +45,11 @@ const Cloud = {
   draw() {
     const inn = !!this.user, up = this.mode === 'up', show = this.live && !this.down; $('clform').hidden = !show || inn; $('clin').hidden = !show || !inn; $('clmsg').hidden = !this.live; if (!this.live) return;
     for (const b of $('cltabs').children) b.setAttribute('aria-pressed', b.dataset.cl === this.mode); $('clgo').textContent = up ? 'Create account' : 'Log in'; $('clgo').disabled = this.busy || !this.auth; $('clforgot').hidden = up; $('clpass').autocomplete = up ? 'new-password' : 'current-password'; $('clpl').textContent = up ? 'Password, at least 8 characters' : 'Password'; $('clwarn').textContent = up ? 'What you earned as a guest in this browser comes with you.' : "Logging in loads that account's progress. Guest progress in this browser isn't added to it.";
-    if (inn) $('clwho').textContent = this.user.email || ''; for (const id of ['clout', 'clerase']) $(id).disabled = this.busy;
+    if (inn) $('clwho').textContent = this.user.email || '', $('clcode').textContent = this.user.uid; for (const id of ['clout', 'clerase']) $(id).disabled = this.busy;
   },
   bind() {
     $('clform').onsubmit = e => { e.preventDefault(); Snd.click(); this.submit(); }; $('cltabs').onclick = e => { const b = e.target.closest('[data-cl]'); if (!b) return; Snd.click(); this.mode = b.dataset.cl; this.say(''); this.draw(); }; $('clforgot').onclick = () => this.forgot(); $('clout').onclick = () => { Snd.click(); this.leave(); }; $('clerase').onclick = () => this.erase(); $('cldel').onsubmit = e => { e.preventDefault(); this.erase(); };
+    $('clcopy').onclick = async () => { const n = $('clcode'); try { await navigator.clipboard.writeText(n.textContent); this.say('Account code copied.'); } catch (e) { getSelection().selectAllChildren(n); this.say('Press and hold the code to copy it.'); } };
     $('menu').addEventListener('click', e => { if (e.target.id === 'gologin') { Snd.click(); this.back = true; Account.open(); } });
   },
 };

@@ -253,3 +253,4 @@ body.touch #chat.open,.nodesk{left:50%;top:8px;bottom:auto;transform:translateX(
 /* sign up and log in */
 #clform,#clin,#cldel{display:grid;gap:10px;margin:0 0 14px}#clform[hidden],#clin[hidden],#cldel[hidden]{display:none}#clform .note{margin:0}#clin{margin-top:16px;padding-top:12px;border-top:2px solid #cdb992}#clwho{overflow-wrap:anywhere}#clmsg{font-weight:600;margin:0 0 10px}#clmsg:empty{display:none}
 #side #gologin{width:100%}@media(max-width:760px),(max-height:560px){#side #gologin{width:auto}}
+#clin p{margin:0}#clcode{overflow-wrap:anywhere;user-select:all;-webkit-user-select:all;font-size:16px}
