@@ -1,6 +1,6 @@
 /* Yuki Claus: Mrs Claus drawn as a grown-up anime heroine. She has her own head (large layered eyes, small nose, soft jaw),
    long rose hair, a tilted Santa hat, a red coat dress with a corset belt, black tights and tall fur boots. */
-function animeHead(c, W) {
+function animeHead(c, W, o = {}) { // lids: also return closed eyelids, for looks that blink
   const { V, RAD, skin, at, pt, tube, curve, lock, done, paint } = Clay, K = c.skin, g = (v, m, s) => Math.exp(-(((v - m) / s) ** 2)), P = 2.2;
   const H = [[0, .012, .078, .016], [.035, .03, .09, .032], [.09, .046, .097, .046], [.17, .063, .102, .06], [.27, .079, .105, .082], [.38, .089, .106, .1], [.5, .093, .106, .114], [.62, .093, .105, .12], ...W.h.filter(r => r[0] > .65)];
   const bump = (x, t) => { const a = Math.abs(x); return .0125 * g(a, 0, .0075) * g(t, .335, .03) + .005 * g(a, 0, .009) * g(t, .42, .07) + .0025 * g(a, 0, .02) * g(t, .16, .03) + .003 * g(a, .05, .02) * g(t, .28, .06); };
@@ -8,7 +8,7 @@ function animeHead(c, W) {
   const T = [0, .03, .06, .09, .13, .17, .21, .25, .285, .31, .335, .36, .39, .43, .48, .54, .6, .66, .73, .8, .88, .95, 1], A = [180]; for (const a of [3, 6, 10, 15, 21, 28, 36, 45, 56, 70, 88, 112, 145]) { A.push(a); A.unshift(-a); } A.splice(A.indexOf(180), 1, 0); A.push(180);
   const G = T.map(t => A.map(a => { const v = pt(ring(t), a, 0, P); if (Math.abs(a) < 90) v.z -= bump(v.x, t); return v; })), head = done([skin(G, K, { wrap: 1 })], .9, .006);
   { const q = head.attributes; for (let i = 0; i < q.position.count; i++) { if (q.position.getZ(i) > .02) continue; const t = (q.position.getY(i) - .042) / .285, a = Math.abs(q.position.getX(i)), b = .3 * g(a, .054, .017) * g(t, .27, .055) + .16 * g(a, 0, .006) * g(t, .345, .02), f = 1 - .1 * g(a, 0, .008) * g(t, .295, .016) - .1 * (1 - clamp(t / .06, 0, 1)); q.color.setXYZ(i, q.color.getX(i) * f, q.color.getY(i) * f * (1 - b), q.color.getZ(i) * f * (1 - b * .75)); } }
-  const L = [], S = [], drape = (n, m, f, col, off) => skin(Array.from({ length: n + 1 }, (_, i) => Array.from({ length: m + 1 }, (_, j) => { const [x, y] = f(i / n, j / m); return V(x, y, zAt(x, y) - off); })), col);
+  const L = [], S = [], lids = [], drape = (n, m, f, col, off) => skin(Array.from({ length: n + 1 }, (_, i) => Array.from({ length: m + 1 }, (_, j) => { const [x, y] = f(i / n, j / m); return V(x, y, zAt(x, y) - off); })), col);
   for (const s of [-1, 1]) { // u runs from the nose (-1) to the temple (1)
     const X = u => s * (.0425 + u * .0245), Y = v => HY(.445) + v * .0262, up = u => .92 * Math.pow(Math.max(0, 1 - Math.pow(Math.abs(u), 2.7)), .62) + u * .13, dn = u => -.86 * Math.pow(Math.max(0, 1 - Math.pow(Math.abs(u), 2.5)), .7) + u * .13;
     const strip = (n, lo, hi, a, b, col, off, m = 3) => drape(m, n, (p, q) => { const u = lerp(a, b, s > 0 ? q : 1 - q); return [X(u), Y(lerp(lo(u), hi(u), p))]; }, col, off);
@@ -18,6 +18,7 @@ function animeHead(c, W) {
     const E = c.eyes, m = 22, sh = j => Math.sin((j + .5) / m * TAU); L.push(disc(-.05, .06, .66, .86, tone(E, .3), .0016), disc(-.05, .04, .58, .77, (i, j) => { const h = sh(j) * (i + 1) / 4; return h > .35 ? tone(E, .5) : h > -.1 ? tone(E, .85) : h > -.55 ? tone(E, 1.35) : tone(E, 1.8); }, .0024), disc(-.05, .06, .24, .36, '#10131c', .0032, 2), disc(-.28 * s - .05, .44, .2, .24, '#ffffff', .0042, 2, 12), disc(.22 * s - .05, -.38, .11, .13, '#ffffff', .0042, 1, 10));
     L.push(strip(20, u => up(u) - .06, u => up(u) + .1 + .13 * clamp(u + .9, 0, 1.6), -1.03, 1.08, '#2a141c', .0046, 1), strip(10, u => dn(u) - .06, u => dn(u) + .015, -.1, .95, tone(K, .5), .0036, 1));
     const e = (u, v, o = .004) => V(X(u), Y(v), zAt(X(u), Y(v)) - o); for (const [u, v, U, w] of [[.84, .55, 1.32, 1.02], [.94, .3, 1.38, .66], [.6, .95, .92, 1.36]]) L.push(lock([e(u, v), e((u + U) / 2, (v + w) / 2 - .03, .0055), e(U, w, .003)], .0034, '#2a141c', { seg: 4, up: V(0, 0, -1) }));
+    if (o.lids) { const sh = u => dn(u) * .62; lids.push(done([strip(16, u => dn(u) - .14, u => up(u) + .3, -1.06, 1.1, K, .0066, 4), strip(16, u => sh(u) - .1 - .06 * u, u => sh(u) + .07 + .1 * clamp(u + .6, 0, 1.6), -1, 1.12, '#2a141c', .0078, 1)], 0, .006)); }
     S.push(tube(Array.from({ length: 9 }, (_, i) => { const u = -.7 + i * .18; return e(u, up(u) + .38, .0006); }), .0008, tone(K, .72), { n: 3 }));
     L.push(tube(curve([[-.8, 1.62], [-.2, 1.88], [.5, 1.9], [1.15, 1.52]].map(([u, v]) => e(u, v, .0015)), 8), q => .0024 * (1.1 - q * .75), tone(c.hairC, .62), { n: 4 }));
     for (let i = 0; i < 3; i++) L.push(tube([e(.42 + i * .24, -1.42, .001), e(.32 + i * .24, -1.7, .001)], .0008, tone(K, .74), { n: 3 }));
@@ -26,7 +27,7 @@ function animeHead(c, W) {
   const m = (x, t, o) => V(x, HY(t), zAt(x, HY(t)) - o), lip = '#c9384a'; // a small closed smile with red lipstick
   S.push(tube([-1, -.6, -.25, 0, .25, .6, 1].map(u => m(u * .0165, .2 + u * u * .013 + (u ? .006 : 0) * (1 - Math.abs(u)), .0002)), q => .0029 * Math.sin(Math.PI * (.05 + q * .9)) + .0003, lip, { n: 6 }), tube([-.8, -.4, 0, .4, .8].map(u => m(u * .0165, .178 + u * u * .013, .0002)), q => .0036 * Math.sin(Math.PI * (.06 + q * .88)) + .0003, tone(lip, 1.15), { n: 6 }));
   L.push(tube([-1.2, -.8, -.4, 0, .4, .8, 1.2].map(u => m(u * .0165, .19 + u * u * .014, .0028)), .0009, '#5a1420', { n: 3 }));
-  return { list: [head, done(S, .5, .02), done(L, 0, .012)], hp: (a, t, off = 0) => pt(ring(clamp(t, .3, 1)), a, off, P).setY(HY(t)), zAt, H };
+  return { list: [head, done(S, .5, .02), done(L, 0, .012)], hp: (a, t, off = 0) => pt(ring(clamp(t, .3, 1)), a, off, P).setY(HY(t)), zAt, H, lids };
 }
 outfit('yuki', 'Anime Claus', { female: 1, bare: 1,
   torso(x, c, side) { wipe(x, c.shirtC); x.fillStyle = '#f6f1ec'; x.fillRect(0, 0, 128, 16); if (side === 'front') { x.fillStyle = '#d9a733'; for (const y of [46, 60]) disc(x, 64, y, 3, '#d9a733'); } x.fillStyle = '#231a20'; x.fillRect(0, 72, 128, 34); },
