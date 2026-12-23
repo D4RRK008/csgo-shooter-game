@@ -1,0 +1,15 @@
+{
+  "rules": {
+    "r": {
+      "$room": {
+        ".read": "auth !== null && ($room === 'lobby' || $room.matches(/^m-[a-z0-9]+$/)) && $room.length < 23",
+        "$peer": {
+          ".write": "auth !== null && ($room === 'lobby' || $room.matches(/^m-[a-z0-9]+$/)) && $room.length < 23 && $peer.matches(/^[a-z0-9]+$/) && $peer.length === 12 && (!data.exists() || data.child('u').val() === auth.uid) && (!newData.exists() || newData.child('u').val() === auth.uid)",
+          "u": { ".validate": "newData.val() === auth.uid" },
+          "p": { "$part": { ".validate": "newData.isString() && newData.val().length <= 5000 && $part.matches(/^[a-z]+(_[a-z0-9]+)?$/) && $part.length <= 5" } },
+          "$other": { ".validate": false }
+        }
+      }
+    }
+  }
+}

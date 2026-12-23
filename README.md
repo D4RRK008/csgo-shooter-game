@@ -32,13 +32,22 @@ To switch it on:
 4. In **Project settings**, under **Your apps**, add a web app. Copy its `apiKey`, `authDomain`, `projectId` and `appId` into `js/cloud-config.js`. These values are meant to be public. Never add a service account key.
 5. In **Authentication**, under **Settings**, then **Authorized domains**, add the address you host the game on, such as `yourname.github.io`.
 
-To give your own account every item, sign up in the game and copy your User UID from **Authentication**, then **Users**. In Firestore, start a collection called `owners` and add an empty document with that UID as its ID.
+To give your own account every item, sign up in the game and copy your User UID from **Authentication**, then **Users**. In Firestore, at the top level (not inside `data`), start a collection called `owners` and add an empty document with that UID as its ID.
 
 Each player can only read and change their own save. Progress is counted in the player's browser, so a determined player could still cheat on their own account.
 
-## What only works on claude.ai
+## Online matches and friends
 
-Friends, parties, online matches and online chat use services that claude.ai gives to the page. Hosted anywhere else, those are switched off.
+On claude.ai these work by themselves. Anywhere else they use Firebase's Realtime Database, and players need to be logged in:
+
+1. Set up accounts as described above.
+2. In the Firebase console, open **Realtime Database** and press **Create Database**. Pick a location and start in locked mode.
+3. In its **Rules** tab, replace everything with the contents of `database.rules.json` and press **Publish**.
+4. Copy the address shown at the top of its **Data** tab into `databaseURL` in `js/cloud-config.js`. Leave out `databaseURL` to keep online play off.
+
+Firebase's free plan allows 100 connections at once and 10 GB of downloads a month. Each open tab that is logged in counts as one connection. Everyone who is logged in shares one lobby and can see the names of the others who are online.
+
+One player's browser runs each match, so a determined player could cheat.
 
 ## Controls
 
@@ -66,4 +75,5 @@ The full list is in Settings.
 - `js/body.js`, `js/avatar.js`: characters
 - `js/account.js`: saving progress to an account
 - `js/cloud.js`, `js/cloud-config.js`, `firestore.rules`: sign-up and log-in outside claude.ai
+- `js/cloud-room.js`, `database.rules.json`: online rooms outside claude.ai
 - `js/net.js`, `js/party.js`, `js/friends.js`: online matches and friends

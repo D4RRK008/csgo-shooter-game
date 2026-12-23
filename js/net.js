@@ -13,8 +13,15 @@ const Net = {
   who(p) { return tidy(p && p.presence && p.presence.n, 16) || 'Player'; },
   idOf: p => p.by || p.peer,
   async init() {
-    if (this.started) return; this.started = true; if (!window.claude || !claude.use) return this.off();
-    try { this.lobby = await claude.use('room'); } catch (e) { this.lobby = null; } if (!this.lobby) return this.off();
+    if (this.started) return; this.started = true; if (!window.claude || !claude.use) { this.off(); return this.cloud(); }
+    try { this.lobby = await claude.use('room'); } catch (e) { this.lobby = null; } if (!this.lobby) return this.off(); this.begin();
+  },
+  async cloud() { // outside claude.ai: once you're logged in and past the age check
+    if (!this.started || this.lobby || this.going) return; const r = Cloud.online; if (!r) return; this.going = true; this.rate = 10; this.state = 'wait'; this.ui(); const slow = setTimeout(() => { this.slowly = true; this.ui(); }, 12000);
+    try { this.lobby = await r; } catch (e) { this.lobby = null; } clearTimeout(slow); this.slowly = false; if (!this.lobby) { this.shut = true; return this.off(); } this.begin();
+  },
+  get why() { return !Cloud.live ? 'Open the game from its claude.ai link while signed in.' : Cloud.user ? "Online play isn't switched on for this copy of the game yet." : 'Log in to play online and add friends.'; },
+  begin() {
     this.state = 'wait'; this.lobby.onConnection(c => { this.state = c ? 'on' : 'wait'; this.ui(); }, () => this.off()); this.tell(); this.ui();
     document.addEventListener('visibilitychange', () => { this.hidden = document.hidden; this.tell(); if (this.on) this.send(); }); this.hidden = document.hidden;
   },
@@ -100,7 +107,7 @@ const Net = {
     for (const p of others) { const s = this.seen[p.peer] ||= { i: -1, t: this.now }; if (s.i !== p.presence.i) { s.i = p.presence.i; s.t = this.now; s.p = p.presence; Chat.hear(p, 1); this.hear(p); } }
     this.live = others.filter(p => !p.presence.z && this.now - this.seen[p.peer].t < 4); const H = others.filter(p => p.presence.h && Number.isInteger(p.presence.h.ep) && p.presence.b).sort((a, b) => b.presence.h.ep - a.presence.h.ep || (a.peer < b.peer ? -1 : 1))[0];
     if (this.client) this.follow(H, dt); else { if (H && this.live.includes(H) && (H.presence.h.ep > this.ep || H.presence.h.ep === this.ep && H.peer < this.label)) { this.client = true; this.lastH = null; this.tell(); this.follow(H, dt); } else this.lead(others); }
-    if (this.on === true && Game.ents.length) for (const e of Game.ents) if (e.peer && e !== Game.me) { const p = others.find(p => p.peer === e.peer); if (p) this.from(e, p); } this.tags(); if ((this.sendT -= dt) <= 0) { this.sendT = 1 / 15; this.send(); }
+    if (this.on === true && Game.ents.length) for (const e of Game.ents) if (e.peer && e !== Game.me) { const p = others.find(p => p.peer === e.peer); if (p) this.from(e, p); } this.tags(); if ((this.sendT -= dt) <= 0) { this.sendT = 1 / (this.rate || 15); this.send(); }
   },
   /* seats held for friends who are still on their way in: { party code: { q: team, n: seats, t: since } } */
   hold: {}, partyOf(p) { const t = p && p.presence.pt; return Array.isArray(t) && Party.isCode(t[0]) && Number.isInteger(t[1]) && t[1] > 1 ? { c: t[0], n: Math.min(Party.MAX, t[1]) } : null; },
@@ -190,7 +197,7 @@ const Net = {
   },
   ui() {
     const q = this.queue, L = this.others(), n = L.length, S = Math.floor(q ? (Date.now() - q.t) / 1000 : 0), time = `${Math.floor(S / 60)}:${String(S % 60).padStart(2, '0')}`, set = (id, t) => { if ($(id).textContent !== t) $(id).textContent = t; }; $('go').hidden = !!q; $('menu').classList.toggle('finding', !!q); $('queue').hidden = !q; $('qpill').hidden = !q || !['arms', 'locker', 'pause', 'packs', 'profile', 'party'].includes(UI.screen); set('qpill', `Searching for a match, ${time}`);
-    const boss = Party.boss; $('find').disabled = this.state !== 'on' || !!boss; set('find', boss ? 'Waiting for the leader' : Party.n > 1 ? 'Find match together' : 'Find online match'); const o = this.state === 'off' ? "Online play isn't available here. Open the game from its claude.ai link while signed in." : this.state !== 'on' ? 'Connecting to other players.' : n ? `${n} other ${n === 1 ? 'player' : 'players'} online` : 'Nobody else is online right now'; set('online', UI.note || (boss && this.state === 'on' ? boss.p.presence.q ? `${this.who(boss.p)} is searching for a match` : `${this.who(boss.p)} leads the party and starts the search` : o)); if (UI.note && !this.noteT) this.noteT = setTimeout(() => { UI.note = ''; this.noteT = 0; this.ui(); }, 7000); if (!q) return;
+    const boss = Party.boss; $('find').disabled = this.state !== 'on' || !!boss; set('find', boss ? 'Waiting for the leader' : Party.n > 1 ? 'Find match together' : 'Find online match'); const o = this.state === 'off' ? Cloud.live ? this.why : `Online play isn't available here. ${this.why}` : this.state !== 'on' ? this.slowly ? "Can't connect to online play. Still trying." : 'Connecting to other players.' : n ? `${n} other ${n === 1 ? 'player' : 'players'} online` : 'Nobody else is online right now'; set('online', UI.note || (boss && this.state === 'on' ? boss.p.presence.q ? `${this.who(boss.p)} is searching for a match` : `${this.who(boss.p)} leads the party and starts the search` : o)); if (UI.note && !this.noteT) this.noteT = setTimeout(() => { UI.note = ''; this.noteT = 0; this.ui(); }, 7000); if (!q) return;
     const same = L.filter(p => !p.presence.z && this.valid(p.presence.q) && p.presence.q.m === q.m && p.presence.q.s === q.s).length, w = [...this.waits, ...L.map(p => p.presence.w).filter(v => typeof v === 'number' && v >= 0 && v < 1000)], avg = w.length ? w.reduce((a, b) => a + b, 0) / w.length : 0, round = v => v < 60 ? `about ${Math.max(5, Math.ceil(v / 5) * 5)} seconds` : `about ${Math.round(v / 60)} min`;
     set('qtime', time); set('qwhat', this.busy || this.on === 'join' ? 'Match found. Joining.' : this.title(q) + (q.fol ? '' : Opt.size > q.s ? ' (online goes up to 3v3)' : '')); set('qinfo', `${same + 1} searching, ${n + 1} online`); set('qest', same ? 'Starting in a few seconds' : w.length ? `Usual wait: ${round(avg)}` : 'No wait estimate yet'); $('qnow').hidden = S < (Party.n > 1 ? 2 : 10) || same > 0 || !!this.busy || !!this.on;
     const other = L.map(p => !p.presence.z && this.valid(p.presence.q)).find(k => k && (k.m !== q.m || k.s !== q.s)); $('qswap').hidden = !other || same > 0; if (other) { set('qswap', `Someone wants ${this.title(other)}. Join them`); $('qswap').dataset.k = JSON.stringify({ m: other.m, s: other.s }); }

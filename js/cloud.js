@@ -4,6 +4,7 @@ const Cloud = {
   V: 'https://cdn.jsdelivr.net/npm/firebase@10.14.1/firebase-', SDK: { // exact files, checked by the browser before they run
     app: 'sha384-ZaR6mWzmJtrRibZ1Vm7SoHFr8OXjyAuGAXalGDKqbxFT18oi/z+oZLIRFkpeNor1',
     auth: 'sha384-I1LYojsZ5RM1cOda44Z2h42Qa6YfsQ1XkXxREnhp4ueYBR/4d1pG1K+NZM537Vsj',
+    database: 'sha384-g5H2aNdtgRBYOBLsuOAuHvUXWnw4bswmU+tYjmGc1G3JfKxl79uWwV4sQarJsLwu',
     firestore: 'sha384-Ke0FJhH7LyRqDxZ0wt+/OXV38yfQVu7g9VPEEGjYmB4RVOY/ta04uecRhsMwT7V3' },
   live: false, user: null, mode: 'up', busy: false, sure: false,
   get able() { return typeof CLOUD === 'object' && !!(CLOUD.apiKey && CLOUD.projectId) && !(window.claude && claude.use); },
@@ -11,16 +12,17 @@ const Cloud = {
   async start() {
     if (!this.able) return Bank.set('off'); this.live = true; this.draw();
     try {
-      await this.script('app'); await Promise.all([this.script('auth'), this.script('firestore')]); const { emulators: em, ...conf } = CLOUD, app = firebase.initializeApp(conf); this.auth = app.auth(); this.db = app.firestore(); if (em) { this.auth.useEmulator(em.auth, { disableWarnings: true }); this.db.useEmulator(...em.store); } // emulators: only for testing
+      await this.script('app'); await Promise.all([this.script('auth'), this.script('firestore'), this.script('database')]); const { emulators: em, ...conf } = CLOUD, app = firebase.initializeApp(conf); this.auth = app.auth(); this.db = app.firestore(); if (em) { this.auth.useEmulator(em.auth, { disableWarnings: true }); this.db.useEmulator(...em.store); } if (CLOUD.databaseURL) { this.live2 = app.database(); if (em) this.live2.useEmulator(...em.live); } // emulators: only for testing
       this.auth.onAuthStateChanged(u => u ? this.enter(u) : this.user ? this.exit() : (Bank.set('off'), Account.fresh()));
     } catch (e) { this.down = true; Bank.set('off'); this.say("Accounts can't be reached right now. You can still play as a guest."); Account.fresh(); }
   },
   async enter(u) {
     if (this.user) return; this.user = u; Bank.set('load'); this.draw(); let boss = false; try { boss = (await this.db.doc('owners/' + u.uid).get()).exists; } catch (e) { if (this.shut(e)) this.say(this.RULES); }
-    if (this.user === u) Bank.connect(this.db, u.uid, boss, e => { Bank.write = false; Bank.set('off'); this.say(this.shut(e) ? this.RULES : "Your saved progress can't be reached right now. Reload the page to try again."); Account.fresh(); });
+    if (this.user !== u) return; Net.cloud(); Bank.connect(this.db, u.uid, boss, e => { Bank.write = false; Bank.set('off'); this.say(this.shut(e) ? this.RULES : "Your saved progress can't be reached right now. Reload the page to try again."); Account.fresh(); });
   },
   exit() { Bank.write = false; Account.ready = false; this.user = null; Account.wipe(); store.set('uid', null); location.reload(); }, // the next person on this browser starts clean
   RULES: "The database is refusing this account, so nothing can be saved or unlocked. The game's owner needs to publish the rules from firestore.rules in Firebase.", shut: e => !!e && e.code === 'permission-denied',
+  get online() { return this.user && this.live2 ? CloudRoom.start(this.live2, this.user.uid) : null; },
   say(t) { $('clmsg').textContent = t; },
   why(e) {
     const c = String(e && e.code || '').replace('auth/', ''); return { 'email-already-in-use': 'That email already has an account. Log in instead.', 'invalid-email': "That email address doesn't look right.", 'weak-password': 'Pick a longer password, at least 8 characters.', 'password-does-not-meet-requirements': 'Pick a stronger password, with a mix of letters and numbers.', 'too-many-requests': 'Too many tries. Wait a few minutes, then try again.', 'network-request-failed': "Can't connect. Check your internet and try again.", 'user-disabled': 'This account has been turned off.', 'operation-not-allowed': "Sign-up isn't switched on yet." }[c]
@@ -35,7 +37,7 @@ const Cloud = {
   leave() {
     this.run(async () => {
       const wait = new Promise(r => setTimeout(r, 6000, 'late')), out = this.sure ? '' : await Promise.race([(async () => { await Bank.flush(); await Account.save(); })(), wait]);
-      if (!this.sure && (out === 'late' || Account.err || Bank.local.earned)) { this.sure = true; return "Your latest progress isn't saved yet, so logging out now would lose it. Press Log out again to do it anyway."; } await this.auth.signOut();
+      if (!this.sure && (out === 'late' || Account.err || Bank.local.earned)) { this.sure = true; return "Your latest progress isn't saved yet, so logging out now would lose it. Press Log out again to do it anyway."; } if (Net.lobby) await Promise.race([Net.lobby.leave().catch(() => {}), wait]); await this.auth.signOut();
     });
   },
   erase() {
