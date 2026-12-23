@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Hard Plastic</title>
+<meta name="claude:search" content="A browser first-person shooter for adults with blocky toy-like characters, bomb defusal and team deathmatch against bots or online with other players who have the game open, with a match queue and text chat. Players buy weapons between rounds, throw grenades, plant or defuse, and fight with graphic toy gore. Includes a squad lobby, a locker of characters and weapon skins, a player profile with banners and calling cards, item packs opened with Scrap earned by playing, and accounts that save progress across devices. A tactical FPS like Counter-Strike. Bot matches can use custom maps.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Barlow+Semi+Condensed:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="css/game.css">
+</head>
+<body>
+<canvas id="gl" aria-label="Game view"></canvas>
+
+<div id="hud" hidden>
+  <div id="flashfx"></div><div id="hurtfx"></div><div id="scope"><i></i></div>
+  <div id="cross"><i></i><i></i><i></i><i></i></div><div id="hitm"></div><div id="dir"></div>
+  <canvas id="radar" width="176" height="144"></canvas>
+  <div id="top"><div class="sc" id="s0"><b></b><span></span></div><div id="clock"></div><div class="sc" id="s1"><b></b><span></span></div></div>
+  <div id="feed" aria-live="polite"></div>
+  <div id="banner"><h2></h2><p></p></div><div id="toast"></div><div id="hint"></div>
+  <div id="prog"><p></p><div><i></i></div></div>
+  <div id="vit"><div><b id="hp"></b><span>Health</span><i id="hpb"></i></div><div><b id="ar"></b><span id="arl">Armour</span><i id="arb"></i></div></div>
+  <div id="cash"></div>
+  <div id="ammo"><p id="gunn"></p><b id="mag"></b><span id="res"></span></div><div id="slots"></div>
+  <div id="spec"></div><div id="tags" aria-hidden="true"></div><div id="kcard" hidden></div>
+</div>
+<div id="touch" hidden>
+  <div id="stick"><i></i></div>
+  <button id="t-fire2" aria-label="Fire"></button><button id="t-fire" aria-label="Fire"></button><button id="t-scope" aria-label="Scope or alternate attack"></button><button id="t-jump" aria-label="Jump"></button><button id="t-crouch" aria-label="Crouch"></button><button id="t-reload" aria-label="Reload"></button><button id="t-spray" aria-label="Spray" hidden></button><button id="t-knife" aria-label="Knife"></button><button id="t-nade" aria-label="Grenade"></button>
+  <button id="t-use" class="tag" hidden></button><button id="t-buy" class="tag"></button><button id="t-pause" class="sq" aria-label="Pause and settings"></button><button id="t-board" class="sq" aria-label="Scoreboard"></button><button id="t-chat" class="sq" aria-label="Chat"><em id="tbadge" hidden></em></button><div id="cards"></div>
+</div>
+<div id="board" hidden></div>
+<div id="qpill" hidden></div>
+<div id="invite" role="alert" hidden><b id="invt"></b><button id="invyes">Join</button><button id="invno">Not now</button></div>
+<div id="chat" hidden><div id="clog" role="log" aria-label="Chat"></div><form id="cform"><button type="button" id="cscope" hidden>All</button><input id="cin" type="text" maxlength="120" autocomplete="off" enterkeyhint="send" aria-label="Chat message"><button id="csend">Send</button><button type="button" id="cshut">Close</button></form></div>
+<div id="turn" class="red" hidden><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M16 4h16v24H16zM19 8v14h10V8z" fill-rule="evenodd" opacity=".5"/><path d="M8 30h32v14H8zM13 33v8h20v-8z" fill-rule="evenodd"/></svg><h2>Turn your phone sideways</h2><p>Hard Plastic is made for landscape. If the screen stays upright, switch off rotation lock.</p><button id="upright">Play upright anyway</button></div>
+
+<section id="party" class="scr over" hidden><div class="paper"><header><h2>Friends</h2><button id="ptclose">Close</button></header><div id="ptbody"></div></div></section>
+<section id="menu" class="scr" hidden>
+  <div id="plates" aria-hidden="true"></div>
+  <nav id="rail" class="red" aria-label="Lobby">
+    <h1>Hard Plastic</h1>
+    <button id="mine"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3h8v6H8zM5 10h14v7h-3v5H8v-5H5z"/></svg>Locker</button>
+    <button id="goarms"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M1 7h14l1-1h2v1h5v4h-3l1.500 6H17l-1.200-4H13v1.500h-2.500L9.500 20H6l1.200-6.500H5V11H1z"/></svg>Weapons</button>
+    <button id="gopacks"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M4 2l2 1.500L8 2l2 1.500L12 2l2 1.500L16 2l2 1.500L20 2v4H4zM4 7h16v15H4zm8 2l-1.600 3.400-3.700.5 2.700 2.600-.7 3.700 3.300-1.800 3.300 1.800-.7-3.700 2.700-2.600-3.700-.5z"/></svg>Packs<em id="pkbadge" hidden></em></button>
+    <button id="opts"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h9v3H3zM16 5h5v3h-5zM12 3h4v7h-4zM3 16h4v3H3zM11 16h10v3H11zM7 14h4v7H7z"/></svg>Settings</button>
+    <button id="gochat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18v12h-9l-5 5v-5H3zM7 8.500v2h10v-2z" fill-rule="evenodd"/></svg>Chat<em id="cbadge" hidden></em></button>
+  </nav>
+  <aside id="side"><div id="who" role="button" tabindex="0" aria-label="Open your profile"></div><div id="squad"></div></aside>
+  <div id="dock" class="red"><form id="setup"></form><button id="msum" aria-expanded="false" aria-controls="setup"></button><div id="gobox"><div id="go"><button id="find" class="big" disabled>Find online match</button><button id="play">Play with bots</button><p id="online"></p></div><div id="queue" hidden role="status"><b id="qtime"></b><p id="qwhat"></p><p id="qinfo"></p><p id="qest"></p><button id="qnow" hidden>Start now with bots</button><button id="qswap" hidden></button><button id="qstop">Stop searching</button></div></div><small>18+. Graphic blood and dismemberment. Bots fill empty places in online matches.</small></div>
+</section>
+
+<section id="locker" class="scr over" hidden><div class="paper"><header><h2>Locker</h2><button id="lkclose" class="pri">Close</button></header><div id="lkbody"></div></div></section>
+
+<section id="arms" class="scr over" hidden><div id="armsbox" class="paper"><header><button id="arback" hidden>All weapons</button><h2 id="arh">Weapons</h2><button id="arclose" class="pri">Close</button></header><div id="armsbody"></div></div></section>
+<section id="popen" class="scr" aria-label="Opening a pack" hidden><button id="poskip">Tap to skip</button><div id="poinfo" role="status"></div></section>
+<section id="packs" class="scr over" hidden><div class="paper"><header><h2>Packs</h2><p id="wbal"></p><button id="wclose" class="pri">Close</button></header><div id="wbody"><div id="wleftc"><div id="pkstage"></div><p id="pklive" class="sr" role="status"></p><button id="pkopen" class="pri big"></button><p id="wmsg" role="status"></p><p id="pkch"></p><p id="wleft"></p></div><div id="wright"><div id="wshow"></div><h3>What can be inside</h3><ul id="wlist"></ul><p class="note">Packs use Scrap you earn by playing.</p></div></div></div></section>
+
+<section id="profile" class="scr over" hidden><div class="paper"><header><h2>Profile</h2><button id="goaccount">Account</button><button id="prclose" class="pri">Close</button></header><div id="prbody"><div><div id="phero"><div id="pid"></div><img id="pfig" alt="Your character"></div><div id="pstats"></div><div id="pcall"></div></div><div><div id="ptabs" class="chips" role="tablist"></div><p id="pnote" class="note"></p><div id="pgrid"></div></div></div></div></section>
+
+<section id="buy" class="scr over" hidden><div class="paper"><header><h2>Buy</h2><p id="bcash"></p><button id="bclose" class="pri">Close</button></header><div id="blist"></div></div></section>
+
+<section id="account" class="scr over" hidden><div class="paper small"><header><h2>Account</h2><button id="acclose" class="pri">Back</button></header><p id="acstate"></p><p id="acnote" class="note"></p><label for="acname">Player name<input type="text" id="acname" maxlength="16" placeholder="You"></label><dl id="aclist"></dl><p id="acown" hidden>You own this game, so your account has every item.</p><div class="acts"><button id="acsave" class="pri">Save now</button></div><p id="acmsg" role="status"></p></div></section>
+<section id="pause" class="scr over" hidden><div class="paper small"><header><h2 id="ptitle">Paused</h2></header><div class="acts" id="pacts"><button id="resume" class="pri">Resume</button><button id="quit">Leave match</button></div><div id="people" hidden></div><div id="settings"></div></div></section>
+
+<section id="end" class="scr over" hidden><div class="paper"><header><h2 id="etitle"></h2></header><div id="eboard"></div><div class="acts"><button id="again" class="pri">Play again</button><button id="tomenu">Main menu</button></div></div></section>
+
+<section id="gate" class="scr over"><div class="red card"><h1>Hard Plastic</h1><p>This game is for adults. It shows graphic blood, severed limbs and gun violence between toy-like characters. You can turn the gore down in settings.</p><div class="acts"><button id="adult" class="big" disabled>Loading</button><button id="minor">I'm under 18</button></div></div></section>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<script src="js/avatar.js"></script>
+<script src="js/body.js"></script>
+<script src="js/map.js"></script>
+<script src="js/models.js"></script>
+<script src="js/weapons.js"></script>
+<script src="js/reload.js"></script>
+<script src="js/build.js"></script>
+<script src="js/fx.js"></script>
+<script src="js/firstperson.js"></script>
+<script src="js/knife.js"></script>
+<script src="js/inspect.js"></script>
+<script src="js/game.js"></script>
+<script src="js/ads.js"></script>
+<script src="js/guns.js"></script>
+<script src="js/clean.js"></script>
+<script src="js/mine.js"></script>
+<script src="js/locker.js"></script>
+<script src="js/packs.js"></script>
+<script src="js/summer.js"></script>
+<script src="js/finishes.js"></script>
+<script src="js/opening.js"></script>
+<script src="js/profile.js"></script>
+<script src="js/art.js"></script>
+<script src="js/account.js"></script>
+<script src="js/lobby.js"></script>
+<script src="js/armory.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/touch.js"></script>
+<script src="js/net.js"></script>
+<script src="js/friends.js"></script>
+<script src="js/party.js"></script>
+<script src="js/chat.js"></script>
+<script src="js/mapkit.js"></script>
+<script src="js/maps.js"></script>
+<script>startGame();</script>
+</body>
+</html>
