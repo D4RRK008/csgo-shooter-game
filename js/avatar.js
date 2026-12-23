@@ -65,14 +65,13 @@ const DEFAULTS = {
   female: { body: 'female', height: .97, build: 1, skin: '#d99a6c', face: 'smirk', eyes: '#2f5d50', beard: 'none', hair: 'pony', hairC: '#5a1f1a', shirt: 'jacket', shirtC: '#2f6f73', shirtC2: '#efe6d6', pants: 'joggers', pantsC: '#2b2d36', shoesC: '#e9e2d4', gloves: '#24262a', hat: 'none', hatC: '#a3201f', faceAcc: 'none', back: 'none', backC: '#4a4a3c', gun: '#2fa39a', paint: blankPaint(), blocks: [], guns: {}, tint: {}, pics: [] },
 };
 const cloneCfg = c => JSON.parse(JSON.stringify(c));
-function randomCfg(body = pick(['male', 'female'])) {
-  const c = cloneCfg(DEFAULTS[body]), hue = () => '#' + new THREE.Color().setHSL(Math.random(), rand(.15, .7), rand(.18, .62)).getHexString();
-  for (const k of ['face', 'hair', 'shirt', 'pants']) c[k] = pick(CAT[k].filter(o => !['bikini', 'goth', 'wraith', 'skull', 'hare', 'summer', 'moody', 'shag'].includes(o[0]) && !OUTFIT[o[0]]))[0];
-  c.beard = body === 'male' ? pick(CAT.beard)[0] : 'none'; c.skin = pick(CAT.skin.slice(0, 7));
-  c.hairC = pick(['#1b1412', '#3b2516', '#6b4423', '#c79a4b', '#8b2c1c', '#d8d4cc', hue()]);
-  for (const k of ['shirtC', 'shirtC2', 'pantsC', 'shoesC', 'hatC', 'backC', 'gun']) c[k] = hue();
-  for (const k of ['hat', 'faceAcc', 'back']) c[k] = Math.random() < .45 ? pick(CAT[k].filter(o => !['bat', 'hood', 'scarf', 'hare'].includes(o[0]) && !OUTFIT[o[0]]))[0] : 'none';
-  c.height = rand(.94, 1.06); c.build = rand(.92, 1.12); return c;
+function randomCfg(body = pick(['male', 'female'])) { // bots: believable operators in field colours
+  const c = cloneCfg(DEFAULTS[body]), any = (k, no) => pick(CAT[k].filter(o => !no.includes(o[0]) && !OUTFIT[o[0]]))[0], cloth = ['#6b6a4c', '#4c5642', '#8a7a58', '#a3936f', '#3d4650', '#55616b', '#6e5442', '#34383a', '#7b3f36', '#39595a', '#5b4a63', '#b3a78c'], gear = ['#3a4038', '#2c3033', '#5a5038', '#6d6248', '#33302c'];
+  c.face = any('face', ['skull', 'hare', 'moody']); c.hair = any('hair', body === 'male' ? ['shag', 'bob', 'long', 'pony', 'buns', 'braids'] : ['shag', 'none', 'afro', 'spiky']); c.shirt = any('shirt', ['bikini', 'goth', 'wraith', 'hare', 'summer', 'suit', 'tank']); c.pants = any('pants', ['bikini', 'goth', 'wraith', 'hare', 'summer', 'skirt']);
+  c.beard = body === 'male' ? pick(CAT.beard)[0] : 'none'; c.skin = pick(CAT.skin.slice(0, 7)); c.hairC = pick(['#1b1412', '#3b2516', '#6b4423', '#a87b3c', '#8b2c1c', '#8e8880']);
+  c.shirtC = pick(cloth); c.pantsC = pick(cloth); c.shirtC2 = pick(gear); c.shoesC = pick(['#2a2420', '#5b4632', '#1d1e20', '#7a6748']); c.hatC = pick([...gear, ...cloth]); c.backC = pick(gear); c.gun = '#' + new THREE.Color().setHSL(Math.random(), rand(.3, .7), rand(.25, .5)).getHexString();
+  c.hat = Math.random() < .6 ? pick(['cap', 'beanie', 'helmet', 'helmet', 'headset', 'beret']) : 'none'; c.faceAcc = Math.random() < .35 ? pick(['shades', 'glasses', 'balaclava', 'bandana', 'patch']) : 'none'; c.back = Math.random() < .3 ? pick(['pack', 'radio']) : 'none';
+  c.height = rand(.95, 1.05); c.build = rand(.95, 1.08); return c;
 }
 
 /* ---------- clothing textures (768 atlas, 6x6 regions of 128) ---------- */
