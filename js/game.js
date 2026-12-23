@@ -289,7 +289,7 @@ const Game = {
     c.setViewOffset(w, h, B ? w / 2 - (B.l + B.r) / 2 : wide ? 66 : 0, B ? h / 2 - (B.t + B.b) / 2 : h * (wide ? .05 : .15), w, h); this.fovTo(wide ? 42 : 56, 1); Lobby.tick(dt);
   },
   frame() {
-    const now = performance.now(), dt = Math.min(.05, (now - this.last) / 1000); this.last = now; this.tick(dt);
+    const now = performance.now(), dt = Math.min(.05, (now - this.last) / 1000); this.last = now; Style.stage.value = this.state === 'menu' ? 1 : .22; this.tick(dt);
   },
   tick(dt) {
     Net.tick(dt); Chat.tick(); Fx.tick(dt);
