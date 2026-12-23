@@ -103,7 +103,7 @@ const Game = {
   over() { this.phase = 'over'; this.final = false; UI.onOver(); },
 
   /* ----- economy ----- */
-  canBuy(e) { return e.alive && (this.mode === 'tdm' || (this.phase === 'freeze' || (this.phase === 'live' && this.roundT < BUYT)) && dist2(e.pos, SPAWN[e.team]) < 14); },
+  canBuy(e) { return e.alive && (this.mode === 'tdm' || this.mode === 'range' || (this.phase === 'freeze' || (this.phase === 'live' && this.roundT < BUYT)) && dist2(e.pos, SPAWN[e.team]) < 14); },
   buy(e, id) {
     if (!this.canBuy(e)) return false; const g = G[id] || GEAR[id]; let price = g.price; if (id === 'helm' && e.armor >= 100) price = 350; if (e.money < price) return false;
     if (GEAR[id]) { if (id === 'kit') { if (e.kit || e.team !== 'def') return false; e.kit = 1; } else { if (e.armor >= 100 && (id === 'vest' || e.helm)) return false; e.armor = 100; if (id === 'helm') e.helm = 1; } }
@@ -263,7 +263,7 @@ const Game = {
   },
   animate(dt) {
     for (const e of this.ents) {
-      const a = e.av, r = a.root; r.position.copy(e.pos); r.rotation.y = e.yaw; if (e.alive) { r.position.y += e.camY; poseAvatar(a, dt, { speed: e.spd || 0, crouch: Math.max(e.cr, e.use ? 1 : 0), pitch: e.pitch, armed: true, air: !e.ground, gun: e.planting ? 'bomb' : e.cur }); Reload.third(e); r.visible = true; if (e === this.me) { const fp = !this.third; FP.body(e, fp); if (fp) { const k = FP.back(e, dt); r.position.x += Math.sin(e.yaw) * k; r.position.z += Math.cos(e.yaw) * k; } } }
+      const a = e.av, r = a.root; r.position.copy(e.pos); r.rotation.y = e.yaw; if (e.alive) { r.position.y += e.camY; poseAvatar(a, dt, { speed: e.spd || 0, crouch: Math.max(e.cr, e.use ? 1 : 0), pitch: e.pitch, armed: !e.dummy, air: !e.ground, gun: e.planting ? 'bomb' : e.cur }); Reload.third(e); r.visible = true; if (e === this.me) { const fp = !this.third; FP.body(e, fp); if (fp) { const k = FP.back(e, dt); r.position.x += Math.sin(e.yaw) * k; r.position.z += Math.cos(e.yaw) * k; } } }
       else { if (e === this.me && !e.dead) FP.body(e, false); e.dead += dt; const k = Math.min(1, e.dead / .5), q = k * k * (3 - 2 * k); r.visible = e.dead < 25; a.body.rotation.x = e.fall * 1.5 * q; a.body.rotation.z = e.fallR * q * .3; a.body.position.y = .16 * q; limp(a, q); const P = a.parts; P.armR.rotation.set(1.4 * (1 - q) + .2, 0, .9 * q); P.armL.rotation.set(1.4 * (1 - q) - .2, 0, -1.2 * q); P.legL.rotation.set(.1, 0, -.2 * q); P.legR.rotation.set(-.1, 0, .25 * q); P.head.rotation.set(0, .4 * q, 0); e.pos.y = Math.max(groundAt(e.pos.x, e.pos.z) > e.pos.y + STEP ? 0 : groundAt(e.pos.x, e.pos.z), e.pos.y - dt * 6); if (e.dead > .5 && e.pool < 3 && Opt.gore === 'full') { e.pool++; const f = -e.fall; this.bloodDecal(e.pos.x - Math.sin(e.yaw) * f * (.9 + rand(-.2, .2)), e.pos.y, e.pos.z - Math.cos(e.yaw) * f * (.9 + rand(-.2, .2)), 0, 1, 0, 1 + e.pool * .35); e.dead += .001; } }
     }
   },
