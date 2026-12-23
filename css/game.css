@@ -302,3 +302,13 @@ body:not(.touch).range #hint{top:auto;bottom:18px}.range #touch #t-use{left:calc
 @media(max-height:360px){#bpshow p:not(.bpt):not(.bpl){display:none}}
 @media(max-width:760px) and (min-height:561px){#pass .paper{height:100%;padding:14px}#bpbar{grid-template-columns:auto minmax(0,1fr)}#bpbar .bpx{grid-column:1/-1;grid-row:2}#bpbar span{text-align:right}#bpshow{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto}#bpbadge{right:2px}}
 @media(min-width:376px) and (max-width:400px) and (min-height:561px){#rail{gap:4px;padding:0 6px 10px}#rail button{font-size:12px;letter-spacing:-.01em}}
+
+/* kill badges */
+#kbadge{left:50%;bottom:22px;transform:translateX(-50%);width:min(340px,60vw);text-align:center;pointer-events:none}
+.kb{display:grid;justify-items:center;animation:kbout .3s 2s both}.t5 .kb{animation-delay:2.9s}.kb svg{width:142px;height:133px;overflow:visible;filter:drop-shadow(0 3px 5px rgba(0,0,0,.45))}.kb b{font:400 20px/1.1 var(--disp);color:var(--c);margin-top:2px}.kb span{font-size:16px;font-weight:600;line-height:1.25}
+.t4 .kb svg,.t5 .kb svg{width:156px;height:146px}
+.kb .core{animation:kbslam .3s cubic-bezier(.2,1.5,.4,1) both}.kb .wing{animation:kbwing .26s var(--d) cubic-bezier(.2,1.6,.4,1) both}.kb .pip{animation:kbpip .2s var(--d) ease-out both}.kb .ring{animation:kbring .5s .1s ease-out both}.kb .crown{animation:kbcrown .34s .24s cubic-bezier(.3,1.6,.5,1) both}.kb .ray{animation:kbray 3.2s linear both}
+@keyframes kbslam{from{transform:scale(2.1);opacity:0}45%{opacity:1}}@keyframes kbwing{from{transform:translateX(-46px) scale(.3);opacity:0}}@keyframes kbpip{from{transform:scale(0)}}@keyframes kbring{from{transform:scale(.9);opacity:1}to{transform:scale(1.75);opacity:0}}@keyframes kbcrown{from{transform:translateY(-46px);opacity:0}}@keyframes kbray{from{transform:rotate(0) scale(.4);opacity:0}8%{transform:rotate(4deg) scale(1);opacity:1}to{transform:rotate(50deg)}}@keyframes kbout{to{transform:translateY(12px);opacity:0}}
+body.touch #kbadge{bottom:calc(max(10px,env(safe-area-inset-bottom)) + 88px);width:190px}body.touch .kb{grid-template-columns:58px minmax(0,1fr);column-gap:8px;justify-items:start;text-align:left}body.touch .kb svg{width:58px;height:54px;grid-row:1/3}body.touch .kb b{font-size:15px;margin:0;align-self:end}body.touch .kb span{font-size:12px;line-height:1.15;align-self:start}
+@media(max-width:640px) and (orientation:landscape){body.touch #kbadge{left:45.5%}}
+@media(prefers-reduced-motion:reduce){.kb .core,.kb .wing,.kb .pip,.kb .ring,.kb .crown,.kb .ray{animation:none}.kb .ring{display:none}}

@@ -81,7 +81,7 @@ const Range = {
     wrap(Game, 'hurt', function (was, e, dmg, by, wid, h = {}) { if (!R.on) return was.call(this, e, dmg, by, wid, h); if (e === this.me) return; const n = e.dmgBy[by.id] || 0; was.call(this, e, dmg, by, wid, h); const d = (e.dmgBy[by.id] || 0) - n; if (d > 0) R.hit(e, d, h, wid); });
     wrap(Game, 'kill', function (was, e, by, ...a) { was.call(this, e, by, ...a); if (e.dummy) { e.back = this.t + 2; if (R.on) R.s.kills++; } });
     wrap(Game, 'drop', function (was, ...a) { if (!R.on) return was.apply(this, a); }); // guns put down here just go back on the shelf
-    wrap(UI, 'feed', function (was, ...a) { if (!R.on) was.apply(this, a); }); wrap(UI, 'killed', function (was, ...a) { R.on ? this.hitmark(2) : was.apply(this, a); }); wrap(UI, 'board', function (was, v) { was.call(this, v && !R.on); });
+    wrap(UI, 'feed', function (was, ...a) { if (!R.on) was.apply(this, a); }); wrap(UI, 'board', function (was, v) { was.call(this, v && !R.on); });
     wrap(UI, 'grab', function (was) { R.on ? R.use() : was.call(this); }); wrap(UI, 'hud', function (was, dt) { was.call(this, dt); if (R.on) R.draw(); });
     wrap(UI, 'pause', function (was, v) { was.call(this, v); $('quit').textContent = R.on ? 'Leave range' : 'Leave match'; });
     wrap(UI, 'settings', function (was) { was.call(this); if (R.on) $('settings').insertAdjacentHTML('afterbegin', this.seg('Targets', 'rgmove', [[0, 'Still'], [1, 'Moving']]) + this.seg('Target armour', 'rgarm', [[0, 'Off'], [1, 'On']])); });
