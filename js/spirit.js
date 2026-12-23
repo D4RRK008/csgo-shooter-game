@@ -1,0 +1,59 @@
+/* Foxfire Kite: the animated carbine that goes with Kiko. Spirit foxes run along the lacquer, blue fire streams through the handguard and
+   fills the magazine, a tail hangs from the barrel and two flames float beside it. Shots send a wave of light to the muzzle and kills make it blaze. */
+finish('spirit', 'kite', 'Foxfire Kite', '#141a3e', 90, { k: '#1c1a30', s: '#e8b84a' }, p => isC(p, 'd') || p.c === 'k:.5' && (p.w === .0465 || p.w === .042) ? 'c' : isC(p, 'a') && p.w > .05 || magPart('kite', p) && p.c === 'k:1.4' ? 'v' : p.t === 'z' && p.z0 <= -.48 && p.c === 'k:1.15' ? 'k' : p.t === 'z' && p.c === 'k:1.8' ? 'r' : isC(p, 'a') ? 's' : '', `
+float hot = uHot, wave = exp(-pow((vP.z - .25 + uShot * 5.5) * 9., 2.)) * smoothstep(.3, .0, uShot);
+if (two) { bool mag = vP.y < -.029; vec3 q = mag ? vec3(p.x * 22., p.y * 20. - uT * 1.5, p.z * 24.) : vec3(p.x * 20., p.y * 27. - uT * .5, p.z * 13. - uT * 2.1);
+float n = vn(q + vn(q * .8 + uT * .3) * 1.8), m = vn(q * 2.3 + 11.), f = smoothstep(.3, .75, n * .75 + m * .3); vec3 fire = mix(#0a1c8c, #1c8cff, f); fire = mix(fire, #9ff6ff, smoothstep(.62, .92, f)); fire = mix(fire, #ffffff, smoothstep(.93, 1.02, f) * .7);
+c = fire * .3; fGlow = fire * (.42 + .5 * f + hot * .9 + wave * 1.4); if (!mag) { float e = smoothstep(.006, .002, min(vP.y - .012, .08 - vP.y)); c = mix(c, #e8b84a, e); fGlow *= 1. - e; } }
+else { float y = vP.y; c = mix(#171433, #2b2760, smoothstep(-.03, .085, y)); vec2 g = floor(u * 190.); float st = step(.975, h2(g)) * step(length(fract(u * 190.) - .5), .32) * (.5 + .5 * sin(uT * 2.4 + h2(g + 5.) * 40.)); c = mix(c, #dff6ff, st); fGlow = #7fd8ff * st * .6;
+float lo = vP.z > .12 ? -.03 + smoothstep(.27, .15, vP.z) * .05 : .008, h = lo + .012 + .009 * vn(vec3(vP.z * 55., uT * 1.7, 3.)) + .008 * sin(vP.z * 70. + uT * 3.), on = smoothstep(.004, -.004, y - h); // flames licking up from the lower edge
+float dp = clamp((h - y) * 60., 0., 1.); vec3 fl = mix(#7ff0ff, mix(#0c2cb0, #38b4ff, smoothstep(.45, .8, vn(vec3(vP.z * 34., y * 40. - uT * 1.6, 5.)))), dp); c = mix(c, fl * .4, on); fGlow = mix(fGlow, fl * (.6 + hot * .6), on);
+for (int i = 0; i < 2; i++) { float k = float(i), run = fract(uT * .34 + k * .5), z = mix(.33, -.34, run); vec2 q = vec2(z - vP.z, y - .049) / .0205; float d = foxy(q, uT * 13. + k * 2.); vec3 fc = mix(#36c8ff, #f2feff, smoothstep(.0, -.16, d)); float in_ = smoothstep(.05, -.05, d); c = mix(c, fc * .5, in_); fGlow = mix(fGlow, fc * (.95 + hot * .5), in_) + #1c8cff * exp(-max(d, 0.) * 3.4) * .4 * (1. - in_);
+float tr = step(q.x, -1.6) * exp((q.x + 1.6) * .32) * smoothstep(.55, .1, abs(q.y - .1 - .25 * sin(q.x * 1.6 + uT * 9.))) * smoothstep(.42, .72, vn(vec3(vP.z * 150. - uT * 5., y * 330., k * 9. + uT * 2.))); fGlow += #4fdcff * tr * .7; }
+fGlow += #8ff0ff * (wave * .9 + hot * .12); }`);
+const Spirit = {
+  hot: { value: 0 }, shot: { value: 9 }, T: 5.4, last: 9, sw: [0, 0, 0, 0], mag: -1,
+  geo() { // the tail: hangs from its top at the origin
+    if (this.tg) return this.tg; const { V, tube, done, paint } = Clay, n = 11, P = Array.from({ length: n + 1 }, (_, i) => V(0, -.012 - i * .0135, 0));
+    return this.tg = done([tube(P, q => .0045 + .0195 * Math.pow(Math.sin(Math.PI * Math.pow(clamp(q, 0, 1), 1.25)), 1.2), i => i < 4 ? Fox.KEY : i % 2 ? '#f4f1fa' : '#ddd8ee', { n: 8 }), paint(new THREE.IcosahedronGeometry(.0065, 0), '#e8b84a').translate(0, -.012, 0), tube([V(0, .012, 0), V(0, -.01, 0)], .0022, '#d8403a', { n: 5 })], .3, .04);
+  },
+  rig(g) { // the living parts, the same for everyone who sees the gun
+    Fox.mats(); const F = Fox.make(), tm = this.tm ||= Fox.fire(.85, ' float bl = max(0., -position.y - .01); transformed.x += sin(uFox * 2.7 - bl * 24.) * bl * .26; transformed.z += cos(uFox * 2.1 - bl * 19.) * bl * .22;'), hang = new THREE.Group(), tail = new THREE.Mesh(this.geo(), tm); hang.position.set(0, .006, -.452); tail.castShadow = true; tail.userData.shared = true; hang.add(tail); g.add(hang);
+    const fl = [0, 1].map(i => { const m = new THREE.Mesh(F.flame, Fox.flame); m.userData.shared = true; const put = () => { const t = Fox.T.value * 1.5, a = -Math.PI / 2 + (i ? 1 : -1) * (.55 + .35 * Math.sin(t + i * 1.7)), r = .1 + .012 * Math.sin(t * 1.3 + i * 2) + Spirit.hot.value * .02; m.position.set(Math.cos(a) * r, .04 + Math.sin(a) * r, -.52 + i * .05 + Math.sin(t * .8 + i * 3) * .035); const s = .26 * (1 + Spirit.hot.value * .7), f = Math.sin(t * 7 + i * 2) * .5 + Math.sin(t * 11.3 + i) * .5; m.scale.set(s * (1 - f * .1), s * (1.25 + f * .22), s * (1 - f * .1)); m.rotation.z = f * .16; }; put(); m.onBeforeRender = put; g.add(m); return m; });
+    g.userData.spirit = { hang, tail, fl };
+  },
+  has(by, wid) { if (wid !== 'kite') return false; const w = by.w && by.w[1], k = w && w.id === 'kite' && w.sk || { s: (by.cfg.guns || {}).kite }; return fxOf('kite', k.s) === FX.spirit; },
+  /* its inspection: a small fox leaps out of the mask, races round the rifle and dives back in */
+  frame(I, on) {
+    const vm = Game.vm, gun = Game.vmGun, inner = Game.vmIn, L = inner.userData.left, t = I.tl, K = I.k, w = clamp(Game.vc.aspect / 1.78, .4, 1.1), E = (a, b) => { const k = clamp((t - a) / (b - a), 0, 1); return k * k * (3 - 2 * k); }, was = Math.min(this.last, t); this.last = t; const hit = a => on && was < a && t >= a;
+    const show = E(0, .5) * (1 - E(4.8, 5.3)) * K, turn = E(3.1, 3.75), A = [.15, -.1, -.7, .2, 1.18, -.1], B = [-.1, -.13, -.68, .16, -1.12, .16], v = A.map((a, i) => lerp(a, B[i], turn)), fl = Math.sin(t * 2.1) * .04; vm.position.lerp(new THREE.Vector3(v[0] * w, v[1] + fl * .08 - Math.sin(turn * Math.PI) * .03, v[2]), show); vm.quaternion.slerp(new THREE.Quaternion().setFromEuler(new THREE.Euler(v[3] + fl, v[4] + fl, v[5] + fl * .6, 'YXZ')), show);
+    const off = E(.05, .4) * (1 - E(4.7, 5.15)) * K; if (L && off) L.position.add(new THREE.Vector3(-.2 * Math.max(0, off - .3), -.46 * off, -.05 * off)); I.tw = turn; I.aim(inner, Math.max(show, off));
+    let f = gun.userData.runner; if (!f) { f = gun.userData.runner = new THREE.Mesh(Fox.make().spirit, Fox.flame); f.userData.shared = true; f.matrixAutoUpdate = false; f.frustumCulled = false; gun.add(f); }
+    const u = (t - .6) / 3.75; f.visible = on && u > 0 && u < 1; if (f.visible) { const at = q => { const a = Math.PI + (q < .5 ? q : q) * TAU * 3, r = .078 * Math.pow(Math.sin(Math.PI * clamp(q, .001, .999)), .3), z = .2 - .74 * Math.sin(Math.PI * q); return new THREE.Vector3(Math.cos(a) * r, .035 + Math.sin(a) * r, z); }, p = at(u), d = at(Math.min(1, u + .01)).sub(at(Math.max(0, u - .001))).normalize(), up = new THREE.Vector3(p.x, p.y - .035, 0); up.addScaledVector(d, -up.dot(d)).normalize(); const X = new THREE.Vector3().crossVectors(up, d.clone().negate()).normalize(), s = .115 * Math.min(1, u * 9, (1 - u) * 9); f.matrix.makeBasis(X, up, d.negate()).scale(new THREE.Vector3(s, s, s)).setPosition(p); f.matrixWorldNeedsUpdate = true; }
+    if (hit(.6)) { [1175, 1568, 2349].forEach((n, i) => Snd.tone(null, .1, .4, n, n * 1.01, 'sine', i * .07)); Snd.noise(null, .09, .35, 1600, 1.4, 'bandpass', 3400); } for (const a of [1.5, 2.4, 3.4]) if (hit(a)) Snd.noise(null, .06, .22, 2400, 1.2, 'bandpass', 1100); if (hit(4.35)) { this.hot.value = 1; [2349, 1568, 1175].forEach((n, i) => Snd.tone(null, .1, .45, n, n, 'sine', i * .06)); }
+  },
+  tick(dt) {
+    Fox.T.value = performance.now() / 1000 % 3600; this.hot.value = Math.max(0, this.hot.value - dt * .55); this.shot.value = Math.min(9, this.shot.value + dt); const g = Game.vmGun, S = g && g.userData.spirit; if (!S || Game.state !== 'play') return;
+    if (Game.kick > .97 && this.shot.value > .05) this.shot.value = 0; // a round has just left
+    // your own tail also swings with the rifle
+    const q = Game.vm.quaternion.clone().invert(), d = new THREE.Vector3(0, -1, 0).applyQuaternion(q), tx = clamp(Math.atan2(-d.z, -d.y), -1.4, 1.4), tz = clamp(Math.atan2(d.x, -d.y), -1.4, 1.4) - (Game.swx || 0) * 9, s = this.sw, n = Math.min(4, Math.ceil(dt / .012)), h = Math.min(dt, .05) / n; for (let i = 0; i < n; i++) { s[1] += (-(s[0] - tx) * 90 - s[1] * 5 + (Game.kick || 0) * 14) * h; s[0] = clamp(s[0] + s[1] * h, -1.6, 1.6); s[3] += (-(s[2] - tz) * 90 - s[3] * 5) * h; s[2] = clamp(s[2] + s[3] * h, -1.6, 1.6); } S.hang.rotation.set(s[0], 0, s[2]);
+    if (g.userData.runner && Inspect.k < .01) g.userData.runner.visible = false;
+  },
+};
+{ // shader extras, raised pieces and hooks
+  const m = FX.spirit.mat, old = m.onBeforeCompile; m.onBeforeCompile = s => { old(s); s.uniforms.uHot = Spirit.hot; s.uniforms.uShot = Spirit.shot; s.fragmentShader = `uniform float uHot, uShot;
+float cap(vec2 p, vec2 a, vec2 b, float r, float q) { vec2 d = b - a; float h = clamp(dot(p - a, d) / dot(d, d), 0., 1.); return length(p - a - d * h) - mix(r, q, h); }
+float foxy(vec2 p, float t) { float s = sin(t), k = cos(t); p.y -= .14 * k; float d = cap(p, vec2(-.7, .0), vec2(.65, .1), .27, .3); d = min(d, cap(p, vec2(.7, .2), vec2(1.15, .45), .22, .22)); d = min(d, cap(p, vec2(1.2, .42), vec2(1.68, .3), .17, .04)); d = min(d, min(cap(p, vec2(1., .55), vec2(.88, 1.), .13, .01), cap(p, vec2(1.2, .58), vec2(1.18, 1.02), .12, .01)));
+d = min(d, min(cap(p, vec2(-.85, .1), vec2(-1.5, .34 + .16 * s), .12, .29), cap(p, vec2(-1.5, .34 + .16 * s), vec2(-2.25, .3 - .2 * s), .29, .02)));
+d = min(d, min(cap(p, vec2(.6, -.1), vec2(.6 + .85 * s, -.88 + .3 * max(0., k)), .15, .06), cap(p, vec2(.5, -.1), vec2(.5 + .8 * sin(t - .7), -.88 + .3 * max(0., cos(t - .7))), .15, .06))); return min(d, min(cap(p, vec2(-.65, -.05), vec2(-.65 - .85 * s, -.88 + .3 * max(0., -k)), .17, .06), cap(p, vec2(-.6, -.05), vec2(-.6 - .8 * sin(t - .6), -.88 + .3 * max(0., -cos(t - .6))), .17, .06))); }
+` + s.fragmentShader; };
+  const z0 = .205, y0 = .026, at = P => P.map(([a, b]) => [z0 + a, y0 + b]), both = P => [P, P.map(([a, b]) => [-a, b])]; extra('spirit', { inspect: Spirit, rig: g => Spirit.rig(g), trace: ['#e6fdff', '#1c8cff', .036, .26], embers: ['#36c8ff', '#9ff6ff', '#1c6cff'], C: { ...FX.spirit.C, r: '#d8403a', w: '#f4f1fa', l: '#7ff0ff', a: '#e8b84a', n: '#241d3c' } }, [
+    // a fox mask on the stock; points are [along the gun, height] and show on both sides
+    oP(.0455, at([[0, -.034], [.014, -.022], [.024, 0], [.022, .016], [.026, .044], [.012, .028], [-.012, .028], [-.026, .044], [-.022, .016], [-.024, 0], [-.014, -.022]]), 'w', 0, .0015),
+    ...both([[.021, .037], [.0205, .022], [.013, .0265]]).map(P => oP(.0475, at(P), 'r', 0, .0004)), ...both([[.006, -.001], [.018, .007], [.0165, -.001], [.009, -.005]]).map(P => oP(.0477, at(P), 'l', 0, .0004)), ...both([[.013, -.009], [.021, -.006], [.0205, -.0085], [.013, -.012]]).map(P => oP(.0476, at(P), 'r', 0, .0004)), oP(.0478, at([[0, .025], [.0035, .017], [0, .009], [-.0035, .017]]), 'r', 0, .0004), oP(.0478, at([[-.004, -.024], [.004, -.024], [0, -.03]]), 'n', 0, .0004),
+    // red cord round both ends of the handguard with a gold bead, gold lines on the receiver
+    ...[-.249, -.446].flatMap(z => [0, 1].map(i => oP(.0605, [[z + i * .007 - .003, .008], [z + i * .007 + .003, .008], [z + i * .007 + .003, .084], [z + i * .007 - .003, .084]], i ? 'r:.75' : 'r', 0, .002))), oP(.0625, Array.from({ length: 8 }, (_, i) => [-.2455 + Math.cos(i / 8 * TAU) * .0075, .046 + Math.sin(i / 8 * TAU) * .0075]), 's', 0, .001), ...[-.62, -.57].map(z => ({ t: 'z', r0: .0236, r1: .0236, z0: z, z1: z + .01, y: .045, c: 's', x: 0 }))]);
+  const make = gunMesh; gunMesh = function (...a) { const g = make(...a), f = g.userData.fx; if (f && f.rig) f.rig(g); return g; };
+  const tick = Fx.tick; Fx.tick = function (dt) { tick.call(this, dt); Spirit.tick(dt); };
+  const kill = Game.kill; Game.kill = function (e, by, wid, h) { const mine = by !== e && Spirit.has(by, wid), r = kill.call(this, e, by, wid, h); if (mine) { if (!(by.av && by.av.fox)) Fox.leap(e); if (by === this.me) Spirit.hot.value = 1.5; } return r; };
+}
