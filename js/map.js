@@ -36,7 +36,10 @@ const HOLD = { A: [[64, 8, 78, 26], [81, 12, 78, 26], [69, 21, 64, 30], [58, 9, 
   put(35, 60, 3, 2, 2.7, 4); put(50, 67, 3, 2, 1.1, 6); put(35, 4, 2, 3, 1.1, 6); put(48, 11, 3, 2, 1.1, 6);
 })();
 const cellI = (x, z) => x < 0 || z < 0 || x >= MW || z >= MH ? -1 : Math.floor(x) + Math.floor(z) * MW;
-const groundAt = (x, z) => { const i = cellI(x, z); return i < 0 ? 9 : HT[i]; };
+/* A map with rooms above rooms also has, for each cell, solid pieces that sit above HT: SPAN[i] = [[bottom, top, material], ...].
+   RAIL[i] lists thin railings [x0, z0, x1, z1, bottom, top] that stop people but not bullets. Both are null on one-storey maps. */
+let SPAN = null, RAIL = null, NAV2 = null;
+const groundAt = (x, z, y) => { const i = cellI(x, z); if (i < 0) return 9; let h = HT[i]; if (SPAN && y !== undefined && SPAN[i]) for (const s of SPAN[i]) if (s[0] < y && s[1] > h) h = s[1]; return h; };
 
 /* Ray against the grid. Writes to RH and returns the distance (max if nothing hit). */
 const RH = { t: 0, nx: 0, ny: 0, nz: 0, m: 0 };
@@ -44,11 +47,12 @@ function rayWorld(ox, oy, oz, dx, dy, dz, max) {
   let cx = Math.floor(ox), cz = Math.floor(oz), t = 0, nx = 0, nz = 0;
   const sx = dx > 0 ? 1 : -1, sz = dz > 0 ? 1 : -1, ix = dx ? Math.abs(1 / dx) : 1e9, iz = dz ? Math.abs(1 / dz) : 1e9;
   let tx = dx ? (dx > 0 ? cx + 1 - ox : ox - cx) * ix : 1e9, tz = dz ? (dz > 0 ? cz + 1 - oz : oz - cz) * iz : 1e9;
-  const hit = (tt, a, b, c, i) => { RH.t = tt; RH.nx = a; RH.ny = b; RH.nz = c; RH.m = i < 0 ? 1 : MT[i]; return tt; };
+  const hit = (tt, a, b, c, i) => { RH.t = tt; RH.nx = a; RH.ny = b; RH.nz = c; RH.m = i < 0 ? 1 : MT[i]; return tt; }, spans = (L, y0, y1, t, i) => { let b = 1e9, n = 0, m = 0; for (const s of L) { let q = 1e9, k = 0; if (y0 > s[0] && y0 < s[1]) { if (nx || nz) q = t; } else if (dy > 0 && y0 <= s[0] && y1 > s[0]) { q = (s[0] - oy) / dy; k = -1; } else if (dy < 0 && y0 >= s[1] && y1 < s[1]) { q = (s[1] - oy) / dy; k = 1; } if (q < b) { b = q; n = k; m = s[2]; } } if (b > 1e8) return false; hit(Math.max(0, b), n ? 0 : nx, n, n ? 0 : nz, i); RH.m = m; return true; };
   while (t < max) {
     if (cx < 0 || cz < 0 || cx >= MW || cz >= MH) break;
     const i = cx + cz * MW, h = HT[i], tn = Math.min(tx, tz, max), y0 = oy + dy * t, y1 = oy + dy * tn;
     if (y0 < h - 1e-4 && (nx || nz)) return hit(t, nx, 0, nz, i);
+    if (SPAN && SPAN[i] && spans(SPAN[i], y0, y1, t, i)) return RH.t;
     if (y1 < h && dy < 0) return hit(Math.max(0, (h - oy) / dy), 0, 1, 0, i);
     const o = OV[i]; if (o && h < o) { if (y0 > o && y0 < OVT) return hit(t, nx, 0, nz, i); if (y0 <= o && y1 > o) return hit((o - oy) / dy, 0, -1, 0, i); if (y0 >= OVT && y1 < OVT) return hit((OVT - oy) / dy, 0, 1, 0, i); }
     if (tx < tz) { t = tx; tx += ix; cx += sx; nx = -sx; nz = 0; } else { t = tz; tz += iz; cz += sz; nz = -sz; nx = 0; }
@@ -65,7 +69,8 @@ const NAVC = new Float32Array(MW * MH); // 0 blocked, otherwise cost
 })();
 function nearestNav(x, z) { x = Math.floor(x); z = Math.floor(z); for (let r = 0; r < 8; r++) for (let b = -r; b <= r; b++) for (let a = -r; a <= r; a++) { const X = x + a, Z = z + b; if (Math.max(Math.abs(a), Math.abs(b)) === r && X > 0 && Z > 0 && X < MW && Z < MH && NAVC[X + Z * MW]) return X + Z * MW; } return -1; }
 const gS = new Float32Array(MW * MH), from = new Int32Array(MW * MH), stamp = new Int32Array(MW * MH); let stampN = 0;
-function findPath(ax, az, bx, bz) {
+function findPath(ax, az, bx, bz, ay, by) {
+  if (NAV2) return NAV2.path(ax, az, bx, bz, ay, by);
   const s = nearestNav(ax, az), e = nearestNav(bx, bz); if (s < 0 || e < 0) return [];
   stampN++; const heap = [[0, s]], ex = e % MW, ez = Math.floor(e / MW); gS[s] = 0; from[s] = -1; stamp[s] = stampN;
   const push = n => { let i = heap.push(n) - 1; while (i) { const p = (i - 1) >> 1; if (heap[p][0] <= n[0]) break; heap[i] = heap[p]; i = p; } heap[i] = n; };
