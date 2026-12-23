@@ -17,7 +17,7 @@ const Sights = (() => {
       solid: [[[.0475, -.04], [.0535, -.0425], [.0385, .073], [.0352, .058]], [[.0535, -.045], [.0475, -.0425], [.023, -.0535], [.02, -.059], [.036, -.058]]], right: [bar(0, .0565, .036, .0565, .002), ...line([[.0405, .02], [.0325, .011], [.0338, -.007], [.0428, -.014]], .0022), ...line([[.0375, .034], [.0345, .028], [.0352, .022]], .0016), ...line([[.0365, .003], [.0372, -.004]], .0026), ...line([[.0455, -.026], [.036, -.0345], [.0235, -.0385]], .0018), [[.008, .0555], [.0125, .0555], [.0102, .0425]], [[.0155, .0555], [.0195, .0555], [.0176, .047]], [[.0225, .0555], [.028, .0555], [.0252, .038]], ...flake(.0415, .0665, .0072, .0011)],
       mid: [...flake(0, -.0475, .0105, .0018)], glass: [[-.0475, -.041], [-.022, -.053], [.022, -.053], [.0475, -.041], [.0355, .0565], [-.0355, .0565]], dot: flake(0, 0, .0068, .0008).filter((_, i) => i % 5 === 0) },
   };
-  const W = .17, N = 512, BIG = 1.24, flip = p => p.map(([x, y]) => [-x, y]).reverse(), all = s => [...s.solid, ...s.right].flatMap(p => [p, flip(p)]).concat(s.mid);
+  const W = .17, N = 512, BIG = .55, HIP = .3, flip = p => p.map(([x, y]) => [-x, y]).reverse(), all = s => [...s.solid, ...s.right].flatMap(p => [p, flip(p)]).concat(s.mid);
   const path = (x, P, k, cx, cy) => { x.beginPath(); P.forEach(([a, b], i) => x[i ? 'lineTo' : 'moveTo'](cx + a * k, cy - b * k)); x.closePath(); };
   const neon = (x, polys, s, k, c, glow) => { x.lineJoin = 'round'; for (const [b, a] of [[glow, .75], [glow * .4, 1]]) { x.shadowColor = s.hot; x.shadowBlur = b; x.fillStyle = s.hot; x.globalAlpha = a; for (const p of polys) { path(x, p, k, c, c); x.fill(); } } x.shadowBlur = 0; x.globalAlpha = 1; x.fillStyle = s.core; x.strokeStyle = s.hot; x.lineWidth = glow * .09; for (const p of polys) { path(x, p, k, c, c); x.fill(); x.stroke(); } };
   const tex = (w, h, f) => { const c = document.createElement('canvas'); c.width = w; c.height = h; const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; f(c.getContext('2d')); return t; }, mat = map => new THREE.MeshBasicMaterial({ map, transparent: true, depthWrite: false, side: THREE.DoubleSide, toneMapped: false, fog: false });
@@ -40,16 +40,16 @@ vec2 q = vec2(abs(vMapUv.x - .5) * 11., vMapUv.y * 12. - uT * 1.5); float n = sn
     S, digits, BIG, flare: 0, ks: -1, n: -1,
     rig(g, id) { // folded, as everyone sees it
       const K = kit(id), s = K.s, G = new THREE.Group(), add = (geo, m, k, w, h, y, z) => { const o = new THREE.Mesh(geo, m); o.scale.set(w, h, k === 'body' ? 1 : 1); o.position.set(0, y, z); o.userData = { shared: true, k }; o.renderOrder = 5; G.add(o); return o; }, base = .084;
-      add(K.geo, K.m.body, 'body', 1, 1, base, 0); add(K.plane, K.m.face, 'face', W, W, base, 0); add(K.plane, K.m.num, 'num', .054, .027, base - .0755, .03); G.position.set(0, s.y - base, s.z); G.scale.setScalar(.46); g.add(G); g.userData.holoS = { id, G, s, K, base };
+      add(K.geo, K.m.body, 'body', 1, 1, base, 0); add(K.plane, K.m.face, 'face', W, W, base, 0); add(K.plane, K.m.num, 'num', .072, .036, -.004, .054); G.position.set(0, s.y - base, s.z); G.scale.setScalar(HIP); g.add(G); g.userData.holoS = { id, G, s, K, base };
     },
     tick(dt) {
       this.flare = Math.max(0, this.flare - dt * 2.2); const g = Game.vmGun, h = g && g.userData.holoS, e = Game.me; this.scope(e, dt); if (!h || !e || Game.state !== 'play') return; const { G, K, s } = h, w = Game.gun(e), t = Fx.time.value, k = Ads.e;
-      if (!h.live) { h.live = 1; this.n = -1; for (const o of G.children) o.material = K.own[o.userData.k]; const d = h.dot = new THREE.Mesh(K.plane, K.dot); d.userData.shared = true; d.renderOrder = 9; d.scale.setScalar(.036); g.add(d); }
+      if (!h.live) { h.live = 1; this.n = -1; for (const o of G.children) o.material = K.own[o.userData.k]; const d = h.dot = new THREE.Mesh(K.plane, K.dot); d.userData.shared = true; d.renderOrder = 9; d.scale.setScalar(.028); g.add(d); }
       if (e.k !== this.ks) { if (e.k > this.ks && this.ks >= 0) this.flare = 1; this.ks = e.k; }
       const low = w && w.mag <= G_(e).mag * .25; if (w && this.n !== w.mag + (low ? 1000 : 0)) { this.n = w.mag + (low ? 1000 : 0); write(K.live, s, w.mag, low); }
-      const spring = k < 1 ? k + Math.sin(k * Math.PI) * .1 : 1, z = lerp(.46, BIG, spring), hit = (Game.kick || 0) * .07 * k + this.flare * .07; G.scale.set(z * (1 + hit), z * (1 + hit * .4), z);
+      const spring = k < 1 ? k + Math.sin(k * Math.PI) * .1 : 1, z = lerp(HIP, BIG, spring), hit = (Game.kick || 0) * .07 * k + this.flare * .07; G.scale.set(z * (1 + hit), z * (1 + hit * .4), z);
       const hum = .93 + .07 * Math.sin(t * 5.3) * Math.sin(t * 1.7), o = lerp(.62, 1, k) * hum; K.own.face.opacity = o; K.own.num.opacity = low ? .55 + .45 * Math.abs(Math.sin(t * 7)) : o; K.own.face.color.setScalar(1 + this.flare * .8); K.own.body.color.setScalar(lerp(.7, 1, k) + this.flare);
-      const d = h.dot; d.visible = k > .55; if (d.visible) { const v = Game.vm, q = v.scale.x; d.position.set(-v.position.x / q, -v.position.y / q, s.z - .03); d.scale.setScalar(.036 * (1 + this.flare * .7 + (Game.kick || 0) * .25)); K.dot.opacity = clamp((k - .55) * 3, 0, 1); } // always exactly where the bullets go
+      const d = h.dot; d.visible = k > .55; if (d.visible) { const v = Game.vm, q = v.scale.x; d.position.set(-v.position.x / q, -v.position.y / q, s.z - .03); d.scale.setScalar(.028 * (1 + this.flare * .7 + (Game.kick || 0) * .25)); K.dot.opacity = clamp((k - .55) * 3, 0, 1); } // always exactly where the bullets go
     },
     /* Harrow's Mark looks through a scope, so its sight is drawn inside the scope: hare ears round the aim point, chains of ticks and the count */
     svg() {
@@ -59,8 +59,8 @@ vec2 q = vec2(abs(vMapUv.x - .5) * 11., vMapUv.y * 12. - uT * 1.5); float n = sn
     },
     scope(e, dt) {
       const f = Game.vmGun && Game.vmGun.userData.fx, on = !!(e && e.scoped && Game.state === 'play' && f && f.scopeArt); if (on !== this.sOn) { this.sOn = on; if (on && !$('mscope')) $('scope').insertAdjacentHTML('beforeend', this.svg()); document.body.classList.toggle('marked', on); this.sn = -1; this.open = 0; } if (!on) return;
-      if (e.k !== this.ks) { if (e.k > this.ks && this.ks >= 0) this.flare = 1; this.ks = e.k; } const w = Game.gun(e), m = $('mscope'); if (w && this.sn !== w.mag) { this.sn = w.mag; const N = $('msnum'); N.setAttribute('d', digits(w.mag, .16).map(P => 'M' + P.map(([a, b]) => `${(a * .95).toFixed(2)} ${(74 - b * .95).toFixed(2)}`).join('L') + 'Z').join('')); N.classList.toggle('low', w.mag <= G_(e).mag * .25); }
-      this.open = Math.min(1, this.open + dt * 5); const k = 1 - Math.pow(1 - this.open, 3), q = (.55 + .45 * k) * (1 + (Game.kick || 0) * .09 + this.flare * .05); m.firstChild.style.transform = `scale(${q.toFixed(3)})`; m.style.opacity = (k * (.94 + .06 * Math.sin(Fx.time.value * 6))).toFixed(2); m.style.filter = `drop-shadow(0 0 ${(5 + this.flare * 9).toFixed(1)}px #ff1531) brightness(${(1 + this.flare * .7).toFixed(2)})`;
+      if (e.k !== this.ks) { if (e.k > this.ks && this.ks >= 0) this.flare = 1; this.ks = e.k; } const w = Game.gun(e), m = $('mscope'); if (w && this.sn !== w.mag) { this.sn = w.mag; const N = $('msnum'); N.setAttribute('d', digits(w.mag, .16).map(P => 'M' + P.map(([a, b]) => `${(a * .55).toFixed(2)} ${(42 - b * .55).toFixed(2)}`).join('L') + 'Z').join('')); N.classList.toggle('low', w.mag <= G_(e).mag * .25); }
+      this.open = Math.min(1, this.open + dt * 5); const k = 1 - Math.pow(1 - this.open, 3), q = (.28 + .22 * k) * (1 + (Game.kick || 0) * .09 + this.flare * .05); m.firstChild.style.transform = `scale(${q.toFixed(3)})`; m.style.opacity = (k * (.94 + .06 * Math.sin(Fx.time.value * 6))).toFixed(2); m.style.filter = `drop-shadow(0 0 ${(5 + this.flare * 9).toFixed(1)}px #ff1531) brightness(${(1 + this.flare * .7).toFixed(2)})`;
     },
   };
 })(), G_ = e => G[e.cur];
