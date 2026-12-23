@@ -56,6 +56,8 @@ const CAT = {
   faceAcc: [['none', 'None'], ['shades', 'Shades'], ['glasses', 'Glasses'], ['balaclava', 'Balaclava'], ['gas', 'Gas mask'], ['patch', 'Eyepatch'], ['bandana', 'Bandana'], ['nvg', 'Night vision']],
   back: [['none', 'None'], ['pack', 'Backpack'], ['cape', 'Cape'], ['sword', 'Crossed swords'], ['radio', 'Field radio'], ['wings', 'Scrap wings'], ['bat', 'Nocturne wings'], ['scarf', 'Wraith scarf tails']],
 };
+const OUTFIT = {}; // pack outfits that bring their own drawing. Each may have torso, arm, leg, face, hat, head, glow, gear, skirt, foot, back, bare (no belt) and female (women only)
+const outfit = (id, name, o, sleeve = .8) => { OUTFIT[id] = o; SLEEVE[id] = sleeve; for (const [k, f] of [['shirt', 'torso'], ['pants', 'leg'], ['face', 'face'], ['hat', 'head'], ['back', 'back']]) if (o[f]) CAT[k].push([id, name]); };
 const PN = 24; // paint grid size
 const blankPaint = () => ({});
 const DEFAULTS = {
@@ -65,11 +67,11 @@ const DEFAULTS = {
 const cloneCfg = c => JSON.parse(JSON.stringify(c));
 function randomCfg(body = pick(['male', 'female'])) {
   const c = cloneCfg(DEFAULTS[body]), hue = () => '#' + new THREE.Color().setHSL(Math.random(), rand(.15, .7), rand(.18, .62)).getHexString();
-  for (const k of ['face', 'hair', 'shirt', 'pants']) c[k] = pick(CAT[k].filter(o => !['bikini', 'goth', 'wraith', 'skull', 'hare', 'summer', 'moody', 'shag'].includes(o[0])))[0];
+  for (const k of ['face', 'hair', 'shirt', 'pants']) c[k] = pick(CAT[k].filter(o => !['bikini', 'goth', 'wraith', 'skull', 'hare', 'summer', 'moody', 'shag'].includes(o[0]) && !OUTFIT[o[0]]))[0];
   c.beard = body === 'male' ? pick(CAT.beard)[0] : 'none'; c.skin = pick(CAT.skin.slice(0, 7));
   c.hairC = pick(['#1b1412', '#3b2516', '#6b4423', '#c79a4b', '#8b2c1c', '#d8d4cc', hue()]);
   for (const k of ['shirtC', 'shirtC2', 'pantsC', 'shoesC', 'hatC', 'backC', 'gun']) c[k] = hue();
-  for (const k of ['hat', 'faceAcc', 'back']) c[k] = Math.random() < .45 ? pick(CAT[k].filter(o => !['bat', 'hood', 'scarf', 'hare'].includes(o[0])))[0] : 'none';
+  for (const k of ['hat', 'faceAcc', 'back']) c[k] = Math.random() < .45 ? pick(CAT[k].filter(o => !['bat', 'hood', 'scarf', 'hare'].includes(o[0]) && !OUTFIT[o[0]]))[0] : 'none';
   c.height = rand(.94, 1.06); c.build = rand(.92, 1.12); return c;
 }
 
@@ -102,7 +104,7 @@ function fabric(x, c, k = 1) { // base cloth for the chosen shirt
 }
 function drawTorso(x, c, side) { // side: front | back | side
   const A = c.shirtC, Bc = c.shirtC2, dk = shade(A, .72), F = side === 'front', s = c.shirt;
-  if (s === 'summer') return summerTorso(x, c, side);
+  if (s === 'summer') return summerTorso(x, c, side); if (OUTFIT[s]) return OUTFIT[s].torso(x, c, side);
   if (s === 'bikini') { // full swim top: cups, band and straps
     x.fillStyle = c.skin; x.fillRect(0, 0, 128, 128); x.fillStyle = A; x.fillRect(0, 54, 128, 20);
     if (side !== 'side') { x.fillRect(25, 0, 13, F ? 40 : 64); x.fillRect(90, 0, 13, F ? 40 : 64); } if (F) { x.beginPath(); x.ellipse(36, 50, 33, 30, 0, 0, TAU); x.ellipse(92, 50, 33, 30, 0, 0, TAU); x.fill(); x.fillRect(48, 34, 32, 40); x.fillStyle = Bc; } else x.fillStyle = Bc; x.fillRect(0, 72, 128, 4);
@@ -152,6 +154,7 @@ function wraps(x, col, y0, y1) { // overlapping bandages
   x.save(); x.beginPath(); x.rect(0, y0, 128, y1 - y0); x.clip(); x.fillStyle = shade(col, .55); x.fillRect(0, y0, 128, y1 - y0); for (let y = y0 - 6, i = 0; y < y1; y += 8, i++) { x.fillStyle = shade(col, [1.05, 1.45, .85][i % 3]); x.beginPath(); x.moveTo(0, y); x.lineTo(128, y + (i % 2 ? 6 : -1)); x.lineTo(128, y + 6 + (i % 2 ? 6 : -1)); x.lineTo(0, y + 6); x.fill(); } x.restore();
 }
 function drawArm(x, c) {
+  if (OUTFIT[c.shirt]) return OUTFIT[c.shirt].arm(x, c);
   const L = SLEEVE[c.shirt] * 128; x.fillStyle = c.skin; x.fillRect(0, 0, 128, 128);
   if (L) { x.save(); x.beginPath(); x.rect(0, 0, 128, L); x.clip(); fabric(x, c, .95); x.restore(); x.fillStyle = shade(c.shirt === 'jacket' || c.shirt === 'jersey' ? c.shirtC2 : c.shirtC, .74); x.fillRect(0, L - 7, 128, 7); }
   if (c.shirt === 'wraith') { rip(x, c.skin, [[24, 30, 58, 20]]); x.fillStyle = '#121214'; x.fillRect(0, 20, 128, 5); for (const [y, h] of [[54, 7], [88, 7], [97, 6]]) { x.fillStyle = y === 54 ? shade(c.shirtC, 1.35) : '#17171a'; x.fillRect(0, y, 128, h); x.fillStyle = 'rgba(255,255,255,.08)'; x.fillRect(0, y, 128, 1.5); } } // tears and wraps
@@ -159,6 +162,7 @@ function drawArm(x, c) {
   if (c.gloves !== 'none') { x.fillStyle = c.gloves; x.fillRect(0, 106, 128, 22); }
 }
 function drawLeg(x, c, front) {
+  const O = OUTFIT[c.pants]; if (O) { O.leg(x, c, front); if (O.skirt) { x.fillStyle = c.pantsC; x.fillRect(0, 0, 128, 18); } return; } // the hips are under the skirt
   const P = c.pantsC, d = shade(P, .74), s = c.pants; x.fillStyle = P; x.fillRect(0, 0, 128, 128);
   if (s === 'camo') blotch(x, [shade(P, .65), shade(P, 1.25), '#2c2c24'], 991);
   if (s === 'jeans' || s === 'ripped') { x.fillStyle = shade(P, 1.18); x.globalAlpha = .5; x.beginPath(); x.ellipse(64, 40, 28, 40, 0, 0, TAU); x.fill(); x.globalAlpha = 1; x.strokeStyle = '#d2a35a'; x.lineWidth = 2; x.setLineDash([5, 4]); x.strokeRect(-4, 6, 136, 200); x.setLineDash([]); }
@@ -220,7 +224,7 @@ function drawFace(x, c, arr, painted) { // skin, then paint, then the expression
   const night = dark > PN * 15 * .3; if (night) { x.shadowColor = '#fff'; x.shadowBlur = 5; } // light edge keeps brows and mouth readable on dark paint
   const f = c.face, dk = shade(c.skin, .62), ink = '#1d1412';
   if (c.face === 'skull') return drawSkullFace(x, c); if (c.face === 'hare') return drawHareFace(x, c);
-  if (f === 'moody') return moodyFace(x, c);
+  if (f === 'moody') return moodyFace(x, c); if (OUTFIT[f]) return OUTFIT[f].face(x, c);
   x.fillStyle = night ? 'rgba(255,255,255,.2)' : 'rgba(0,0,0,.1)'; x.fillRect(58, 66, 12, 12);
   const eye = (cx) => {
     const squint = f === 'tired' ? 4 : f === 'angry' ? 5 : f === 'shout' ? 11 : 7.5;
@@ -286,6 +290,7 @@ function headGear(c) {
   if (c.hat === 'horns') for (const s of [-1, 1]) L.push(Cy(.045, .07, .14, s * .17, .47, -.06, hc, 0, 0, -s * .5), tint(place(new THREE.ConeGeometry(.045, .18, 10), s * .235, .6, -.06, 0, 0, -s * .12), shade(hc, .5)));
   if (c.hat === 'beret') L.push(Cy(.27, .23, .07, .05, .455, .02, hc, 0, 0, -.18, 20), Bx(.46, .05, .45, 0, .4, .01, shade(hc, .6)));
   if (c.hat === 'cone') L.push(Bx(.44, .04, .44, 0, .43, 0, '#e4571b'), Cy(.05, .17, .42, 0, .65, 0, '#ee5a1c', 0, 0, 0, 18), Cy(.095, .135, .12, 0, .66, 0, '#f4efe6', 0, 0, 0, 18));
+  if (OUTFIT[c.hat] && OUTFIT[c.hat].hat) L.push(...OUTFIT[c.hat].hat(c));
   if (c.hat === 'hare') { // mask edge, snout, tall worn ears and loose locks of hair
     const d = shade(hc, .78), p = '#8f5c58'; L.push(Bx(.45, .06, .06, 0, .405, -.2, hc, 0, 0, 0, .025), Bx(.1, .075, .035, 0, .125, -.212, hc, 0, 0, 0, .016), Bx(.045, .024, .02, 0, .15, -.232, '#3a2224', 0, 0, 0, .008));
     for (const s of [-1, 1]) L.push(Bx(.035, .36, .07, s * .222, .215, -.18, d, 0, 0, 0, .015), Bx(.105, .3, .05, s * .125, .56, -.1, hc, .06, 0, s * -.12, .024), Bx(.085, .22, .044, s * (s > 0 ? .175 : .158), .775, s > 0 ? -.075 : -.1, hc, s > 0 ? .25 : .02, 0, s * -.2, .021), Bx(.056, .27, .02, s * .125, .57, -.124, p, .06, 0, s * -.12, .009), Bx(.044, .17, .02, s * (s > 0 ? .175 : .158), .765, s > 0 ? -.1 : -.123, p, s > 0 ? .25 : .02, 0, s * -.2, .009), Bx(.07, .5, .09, s * .232, -.02, .13, h, .05, 0, s * .05, .03), Bx(.05, .3, .05, s * .238, .2, -.05, h, 0, 0, s * .02, .02));
@@ -310,10 +315,10 @@ function bodyGear(c, D) { // torso origin is the hip line
   if (c.shirt === 'tactical') { L.push(Bx(.07, .15, .05, -w * .3, .48, -d / 2 - .07, '#191b1a')); }
   if (c.shirt === 'hoodie') L.push(Bx(w * .7, .15, .17, 0, .62, d / 2 + .04, shade(c.shirtC, .82), .3, 0, 0, .06));
   if (c.shirt === 'jacket') L.push(Bx(w * .66, .08, d * 1.04, 0, .675, .01, shade(c.shirtC, .72), 0, 0, 0, .035));
-  if (c.pants === 'summer') L.push(Bx(.01, .01, .01, 0, .3, 0, '#2a1d16')); // its cords are drawn on, so no belt
+  if (c.pants === 'summer' || OUTFIT[c.pants] && OUTFIT[c.pants].bare) L.push(Bx(.01, .01, .01, 0, .3, 0, '#2a1d16')); // its cords are drawn on, so no belt
   else L.push(D.curve ? tint(curve(place(rbox(w * 1.03, .06, d * 1.05, .01, [28, 4, 4]), 0, .025, 0), d), c.pants === 'bikini' ? shade(c.pantsC, .85) : ['wraith', 'hare'].includes(c.pants) ? '#1d1414' : '#2a1d16') : Bx(w * .99, .06, d * 1.05, 0, .025, 0, c.pants === 'bikini' ? shade(c.pantsC, .85) : c.pants === 'wraith' ? '#151517' : '#2a1d16'), Bx(.01, .01, .01, 0, .3, 0, '#2a1d16')); // tiny piece hidden inside the torso: it holds the old buckle's place so saved piece colours still match
-  if (c.pants === 'goth') for (const [h, r, col, y] of [[.36, 1, c.pantsC, 0], [.05, 1.03, c.shirtC2, -.325]]) { // layered skirt with a bright hem
-    const g = new THREE.CylinderGeometry(w * (h > .1 ? .72 : .985) * r, w * 1.02 * r, h, 4, 6, true).rotateY(Math.PI / 4).scale(1.05, 1, d / w * 1.12); if (D.curve) { const q = g.attributes.position; for (let i = 0; i < q.count; i++) if (q.getZ(i) > 0) { const Y = q.getY(i) - h / 2 + .03 + y; q.setZ(i, q.getZ(i) + .115 * (Y < -.035 ? 1 : seatAt(.1, Y) / .118)); } } g.computeVertexNormals(); const inn = g.clone().scale(.975, 1, .975), ix = inn.index; for (let i = 0; i < ix.count; i += 3) { const a = ix.getX(i); ix.setX(i, ix.getX(i + 1)); ix.setX(i + 1, a); } L.push(tint(place(g, 0, .03 - h / 2 + y, 0), col), tint(place(inn, 0, .03 - h / 2 + y, 0), shade(col, .5)));
+  const own = OUTFIT[c.pants] && OUTFIT[c.pants].skirt; if (c.pants === 'goth' || own) for (const [h, r, col, y] of own ? own(c) : [[.36, 1, c.pantsC, 0], [.05, 1.03, c.shirtC2, -.325]]) { // layered skirt with a bright hem
+    const g = new THREE.CylinderGeometry(w * (h > .1 ? .72 : .985) * r, w * 1.02 * r, h, 4, 6, true).rotateY(Math.PI / 4).scale(1.05, 1, d / w * 1.12); if (D.curve) { const q = g.attributes.position; for (let i = 0; i < q.count; i++) if (q.getZ(i) > 0) { const Y = q.getY(i) - h / 2 + .03 + y; q.setZ(i, q.getZ(i) + .115 * (Y < -.035 ? 1 : seatAt(.1, Y) / .118)); } } g.computeVertexNormals(); const inn = g.clone().scale(.975, 1, .975), ix = inn.index; if (own) inn.userData = {}; /* its own colour record, or the lining's shade ends up on the outside too */ for (let i = 0; i < ix.count; i += 3) { const a = ix.getX(i); ix.setX(i, ix.getX(i + 1)); ix.setX(i + 1, a); } L.push(tint(place(g, 0, .03 - h / 2 + y, 0), col), tint(place(inn, 0, .03 - h / 2 + y, 0), shade(col, .5)));
   }
   if (c.shirt === 'goth') for (const s of [-1, 1]) L.push(Bx(.15, .2, .025, s * .16, .74, d / 2 + .0, k === c.backC ? shade(c.shirtC, 1.1) : c.shirtC, .15, s * .5, s * -.2, .01)); // standing collar
   if (c.pants === 'hare') { const F = -d / 2 - .03; L.push(Bx(w * 1.02, .03, .03, 0, .062, F + .012, '#33201d', 0, 0, -.05, .01), Bx(.085, .085, .022, 0, .035, F - .008, '#8a8078', 0, 0, 0, .012), Bx(.05, .05, .026, 0, .035, F - .008, '#1d1414', 0, 0, 0, .006), ...row(5, i => Bx(.018, .03, .014, .09 + i * .03, .012 - Math.sin(i / 4 * Math.PI) * .05, F - .004, i % 2 ? '#8a8078' : '#625a54', 0, 0, i * .35 - .7, .005))); } // buckle and hanging chain
@@ -321,9 +326,10 @@ function bodyGear(c, D) { // torso origin is the hip line
   if (c.pants === 'skirt') { const g = new THREE.CylinderGeometry(w * .72, w * .92, .32, 4, D.curve ? 6 : 1, true); g.rotateY(Math.PI / 4); g.scale(1, 1, d / w * 1.12); if (D.curve) { const q = g.attributes.position; for (let i = 0; i < q.count; i++) { q.setX(i, q.getX(i) * 1.05); if (q.getZ(i) > 0) q.setZ(i, q.getZ(i) + .115 * (q.getY(i) - .13 < -.035 ? 1 : seatAt(.1, q.getY(i) - .13) / .118)); } } g.computeVertexNormals(); const inner = g.clone(); inner.scale(.97, 1, .97); const ix = inner.index; for (let i = 0; i < ix.count; i += 3) { const a = ix.getX(i); ix.setX(i, ix.getX(i + 1)); ix.setX(i + 1, a); } L.push(tint(place(g, 0, -.13, 0), c.pantsC), tint(place(inner, 0, -.13, 0), shade(c.pantsC, .5))); }
   const z = d / 2 + (c.shirt === 'tactical' ? .06 : 0);
   if (c.back === 'pack') { L.push(Bx(.42, .5, .2, 0, .37, z + .1, k, 0, 0, 0, .06), Bx(.32, .2, .08, 0, .25, z + .23, shade(k, .8), 0, 0, 0, .03), Cy(.07, .07, .44, 0, .66, z + .1, shade(k, 1.25), 0, 0, Math.PI / 2)); for (const s of [-1, 1]) L.push(D.curve ? tint(curve(place(rbox(.06, .5, .02, .008, [4, 24, 4]), s * w * .3, .42, -d / 2 - (c.shirt === 'tactical' ? .065 : .012)), d), shade(k, .7)) : Bx(.06, .5, .02, s * w * .3, .42, -d / 2 - .06, shade(k, .7))); }
-  if (c.back === 'cape') L.push(Bx(w * .98, 1.0, .03, 0, .18, z + .09, k, -.09), Bx(w * 1.02, .08, d * 1.12, 0, .665, .02, shade(k, .7)));
+  if (c.back === 'cape') L.push(Bx(w * .98, 1.0, .03, 0, .18, z + .09, k, -.09), Bx(w * 1.02, .08, d * 1.12, 0, .665, .02, shade(k, OUTFIT[c.shirt] ? .95 : .7)));
   if (c.back === 'sword') for (const s of [-1, 1]) L.push(Bx(.055, .72, .03, 0, .36, z + .03 + (s > 0 ? .04 : 0), '#23232a', 0, 0, s * .7), Bx(.05, .24, .045, -s * .33, .74, z + .03 + (s > 0 ? .04 : 0), k, 0, 0, s * .7));
   if (c.back === 'radio') L.push(Bx(.32, .38, .15, 0, .4, z + .075, k), Cy(.008, .012, .8, .12, .95, z + .08, '#15171a', 0, 0, 0, 6), Cy(.045, .045, .03, -.06, .5, z + .16, '#15171a', Math.PI / 2), Bx(.16, .05, .02, -.02, .36, z + .155, '#5dff7a'));
+  if (OUTFIT[c.shirt] && OUTFIT[c.shirt].gear) L.push(...OUTFIT[c.shirt].gear(c, D)); if (OUTFIT[c.back]) L.push(...OUTFIT[c.back].back(c, z, D));
   if (c.back === 'wings') for (const s of [-1, 1]) for (let i = 0; i < 4; i++) L.push(Bx(.1, .62 - i * .1, .03, s * (.2 + i * .13), .55 - i * .02 + .08, z + .05 + i * .012, shade(k, 1.2 - i * .16), 0, 0, -s * (.35 + i * .28)));
   return L;
 }
@@ -361,11 +367,11 @@ function buildAvatar(cfg, edit) {
     for (let i = 0; i < q.count; i++) if (Math.abs(q.getY(i)) > .2) q.setX(i, q.getX(i) * (q.getY(i) > 0 ? .74 : .9)); if (D.curve) curve(g, D.td, 0, .36, s * (D.td / 2 + .025)); g.translate(0, .36, s * (D.td / 2 + .025)); mk(facet(crisp(bend(g, v => onBody(F, D, 'torso', v))), .1), torso);
   }
   add(bodyGear(cfg, D), torso, ['t', cfg.shirt, cfg.pants, cfg.back].join(), kit(cfg, D));
-  const head = grp(upper, 0, SK.SHO, 0); if (F.head) head.scale.setScalar(F.head); mk(flesh(F, D, 'head', faceKeys('h'), .005, .425, F.face ? [18, 26, 6] : [8, 12, 4], {}), head); { const g = new THREE.CylinderGeometry(F.neck * .95, F.neck * 1.12, .15 + (F.up || 0), F.up ? 12 : 8, 2, true).translate(0, .03 + (F.up || 0) / 2, .018), uv = g.attributes.uv, [q, r] = REG.hB; for (let i = 0; i < uv.count; i++) uv.setXY(i, (q + .1 + uv.getX(i) * .8) / 6, 1 - (r + .5) / 6); mk(facet(crisp(g), .05), head); } add(headGear(cfg), head, ['h', cfg.hair, cfg.hat, cfg.faceAcc].join(), headKit(cfg));
+  const head = grp(upper, 0, SK.SHO, 0); if (F.head) head.scale.setScalar(F.head); mk(flesh(F, D, 'head', faceKeys('h'), .005, .425, F.face ? [18, 26, 6] : [8, 12, 4], {}), head); { const g = new THREE.CylinderGeometry(F.neck * .95, F.neck * 1.12, .15 + (F.up || 0), F.up ? 12 : 8, 2, true).translate(0, .03 + (F.up || 0) / 2, .018), uv = g.attributes.uv, [q, r] = REG.hB; for (let i = 0; i < uv.count; i++) uv.setXY(i, (q + .1 + uv.getX(i) * .8) / 6, 1 - (r + .5) / 6); mk(facet(crisp(g), .05), head); } add(headGear(cfg), head, ['h', cfg.hair, cfg.hat, cfg.faceAcc].join(), headKit(cfg)); if (OUTFIT[cfg.hat]) head.add(Object.assign(new THREE.Mesh(facet(crisp(mergeGeo(OUTFIT[cfg.hat].head(cfg).map(crisp))), .1), VC), { castShadow: true })); if (OUTFIT[cfg.hat] && OUTFIT[cfg.hat].glow) head.add(new THREE.Mesh(crisp(mergeGeo(OUTFIT[cfg.hat].glow(cfg).map(crisp))), BMAT.glow));
   const joints = {}, glove = cfg.gloves === 'none' ? cfg.skin : cfg.gloves;
   const arm = s => { const k = s > 0 ? 'R' : 'L', g = grp(upper, s * F.armX, SK.ARM, 0), K = faceKeys('a' + k), n = 'arm' + k; mk(flesh(F, D, n, K, -.25, .05, [3, 4, 3], { fold, bot: .03, top: .012 }), g); const f = joints['fore' + k] = grp(g, 0, -SK.UA, 0); mk(flesh(F, D, n, K, -.53, -.25, [3, 4, 3], { fold, top: .03, y: -SK.UA }), f); const h = joints['palm' + k] = grp(f, 0, -SK.FA, 0), [p, q] = palm(F, D, s, K, glove); mk(p, h); h.add(new THREE.Mesh(q, VC)); return g; };
-  const lfold = ['bikini', 'summer', 'hare', 'goth', 'skirt', 'shorts'].includes(cfg.pants) ? .02 : .11;
-  const leg = s => { const k = s > 0 ? 'R' : 'L', g = grp(body, s * F.legX, SK.HIP, 0), K = faceKeys('l' + k), n = 'leg' + k; mk(flesh(F, D, n, K, -.37, 0, F.soft ? [8, 10, 4] : [D.curve ? 6 : 3, D.curve ? 6 : 4, 3], { fold: lfold, bot: .03, top: .02 }), g); const f = joints['shin' + k] = grp(g, 0, -SK.TH, 0); mk(flesh(F, D, n, K, -.62, -.37, F.soft ? [4, 7, 4] : [3, 4, 3], { fold: lfold, top: .03, y: -SK.TH }), f); const pd = pads(F, D, s, cfg); if (pd) { f.add(new THREE.Mesh(pd, VC)); } const t = joints['foot' + k] = grp(f, 0, -SK.SH, 0); mk(boot(F, D, K, s, cfg.pants === 'summer'), t); return g; };
+  const own = OUTFIT[cfg.pants], lfold = ['bikini', 'summer', 'hare', 'goth', 'skirt', 'shorts'].includes(cfg.pants) || own && own.skirt ? .02 : .11;
+  const leg = s => { const k = s > 0 ? 'R' : 'L', g = grp(body, s * F.legX, SK.HIP, 0), K = faceKeys('l' + k), n = 'leg' + k; mk(flesh(F, D, n, K, -.37, 0, F.soft ? [8, 10, 4] : [D.curve ? 6 : 3, D.curve ? 6 : 4, 3], { fold: lfold, bot: .03, top: .02 }), g); const f = joints['shin' + k] = grp(g, 0, -SK.TH, 0); mk(flesh(F, D, n, K, -.62, -.37, F.soft ? [4, 7, 4] : [3, 4, 3], { fold: lfold, top: .03, y: -SK.TH }), f); const pd = pads(F, D, s, cfg); if (pd) { f.add(new THREE.Mesh(pd, VC)); } const t = joints['foot' + k] = grp(f, 0, -SK.SH, 0); mk(boot(F, D, K, s, cfg.pants === 'summer'), t); if (own && own.foot) t.add(new THREE.Mesh(own.foot(cfg, F.leg), VC)); return g; };
   const parts = { head, torso, armR: arm(1), armL: arm(-1), legR: leg(1), legL: leg(-1) };
   const meat = Object.entries(parts).map(([k, g]) => { const L = []; g.traverse(o => o.isMesh && L.push(o)); return [k, L]; }), bare = on => { for (const [k, L] of meat) for (const o of L) o.visible = !(on && (cfg.off || []).includes(k)); }; bare(cfg.offGame); // cfg.off: body parts taken away, always while building and in the game too when offGame is set. Shapes stay.
   settle(cfg.blocks, D); const blocks = addBlocks(parts, cfg.blocks, joints, F, D), at = (x, y, z) => onBody(F, D, 'torso', new THREE.Vector3(x, y, z), .01);

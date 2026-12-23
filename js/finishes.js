@@ -1,19 +1,19 @@
 /* Painted finishes: rare and uncommon skins. The gun keeps its shape and a pattern is worked out in the shader, so it stays sharp up close.
-   Part colours 'c' and 'v' are two painted areas; every other colour is plain. */
+   Code may set fGlow to make a part shine, and use uT (seconds) to move. Part colours 'c' and 'v' are two painted areas; every other colour is plain. */
 const finish = (() => {
   const v = c => { const q = new THREE.Color(c); return `vec3(${[q.r, q.g, q.b].map(n => n.toFixed(4)).join()})`; }, C = s => s.replace(/#[0-9a-f]{6}/g, v);
-  const lib = `varying vec3 vP;
+  const lib = `varying vec3 vP; uniform float uT; vec3 fGlow;
 float h2(vec2 p) { p = fract(p * vec2(.3183, .3679) + .1); p *= 17.; return fract(p.x * p.y * (p.x + p.y) * 7.); }
 float h3(vec3 p) { p = fract(p * .3183099 + .1); p *= 17.; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
 float vn(vec3 x) { vec3 i = floor(x), f = fract(x); f = f * f * (3. - 2. * f); return mix(mix(mix(h3(i), h3(i + vec3(1,0,0)), f.x), mix(h3(i + vec3(0,1,0)), h3(i + vec3(1,1,0)), f.x), f.y), mix(mix(h3(i + vec3(0,0,1)), h3(i + vec3(1,0,1)), f.x), mix(h3(i + vec3(0,1,1)), h3(i + vec3(1,1,1)), f.x), f.y), f.z); }
 float spot(vec3 p, float a) { return smoothstep(a - .02, a + .02, vn(p)); }`;
   return (id, gun, name, bg, shine, colours, recolour, code) => {
     const mat = new THREE.MeshPhongMaterial({ vertexColors: true, specular: shine > 40 ? '#6a7076' : '#3c3c3c', shininess: shine }); mat.customProgramCacheKey = () => 'finish-' + id;
-    mat.onBeforeCompile = s => {
+    mat.onBeforeCompile = s => { s.uniforms.uT = Fx.time;
       s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vP;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvP = position;');
       s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\n' + lib).replace('#include <color_fragment>', `#include <color_fragment>
-if (vColor.g < .004 && vColor.r > .03 && vColor.b > vColor.r * .1) { bool two = vColor.b < vColor.r * .6; vec3 p = vP + 1., c; vec2 u = vec2(vP.z + 1., vP.y + 1. - abs(vP.x) * .8); // u: along the gun and around it
-${C(code)} diffuseColor.rgb = c * min(1.1, sqrt(vColor.r)); }`);
+fGlow = vec3(0.); if (vColor.g < .004 && vColor.r > .03 && vColor.b > vColor.r * .1) { bool two = vColor.b < vColor.r * .6; vec3 p = vP + 1., c; vec2 u = vec2(vP.z + 1., vP.y + 1. - abs(vP.x) * .8); // u: along the gun and around it
+${C(code)} diffuseColor.rgb = c * min(1.1, sqrt(vColor.r)); }`).replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += fGlow;');
     };
     FX[id] = { gun, name, mat, bg, parts: MODELS[gun].map(p => { const q = recolour(p); return q ? { ...p, c: p.c.replace(/^\w+/, q) } : p; }), C: { k: '#1f2125', d: '#3a3c42', a: '#3a3c42', t: '#2a2622', s: '#b8bcc0', g: '#26282c', l: '#7dff8a', b: '#caa15a', w: '#e8e4dc', n: '#141517', ...colours, c: '#ff00ff', v: '#ff0080' } };
   };

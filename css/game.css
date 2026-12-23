@@ -278,3 +278,5 @@ body.touch #chat.open,.nodesk{left:50%;top:8px;bottom:auto;transform:translateX(
 .xmas #find{background:#1c6a44;color:#fff}.xmas #find:hover{background:#17583a}.xmas #find:disabled{background:var(--deep);opacity:.75}
 @media(max-width:760px),(max-height:560px){.xmas #dock::before,.xmas #squad::before{display:none}}
 .xmas #ldt,.xmas #ld small{background:rgba(13,22,56,.82);border-radius:4px;padding:3px 10px}
+#pktabs{width:100%;background:#1a0e0d}#packs .paper #pktabs button{background:none;min-height:42px}#packs .paper #pktabs button[aria-pressed=true]{background:var(--bone);color:var(--ink)}#packs .paper #pktabs [data-set=x][aria-pressed=true]{background:#1f6b3c;color:#fff}#pkstage[data-set=x]{background:radial-gradient(circle at 50% 55%,#24577a,#0b1626 72%)}
+@media(max-height:560px),(max-width:420px){#packs .paper #pktabs button{font-size:13px;padding:4px 3px;line-height:1.15}}
