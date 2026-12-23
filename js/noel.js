@@ -178,7 +178,7 @@ const XPACK = c => `<svg viewBox="0 0 200 280" aria-hidden="true"><defs><linearG
 
 /* ---------- what is in the pack: these odds add up to 100 on their own ---------- */
 PRIZES.push(...[
-  ['tinsel', 'Tinsel', 'Mythic', 1, 'char', 'Christmas elf with candy canes on her back and bells on her boots'], ['silent', 'Silent Night Rook 74', 'Mythic', 1, 'gun', 'Candy cane rifle with a snow globe magazine, fairy lights, frosty traces and a kill counter'],
+  ['tinsel', 'Tinsel', 'Mythic', 1, 'char', 'Christmas elf with candy canes on her back and bells on her boots'], ['silent', 'Silent Night Rook 74', 'Mythic', 1, 'gun', 'Candy cane rifle with a snow globe magazine, fairy lights, frosty traces and a kill counter. Kills freeze into snowmen and melt'],
   ['eira', 'Eira', 'Mythic', 1, 'char', 'Queen of winter with a crown of ice'], ['grim', 'Grimhorn', 'Mythic', 1, 'char', 'Horned winter beast in chains and bells'],
   ['ruby', 'Ruby', 'Mythic', 1, 'char', 'Half reindeer with a glowing red nose, round glasses and a laced corset with Christmas stockings'],
   ['merry', 'Mrs Claus', 'Mythic', 1, 'char', 'Fur-trimmed coat, frilled apron, silver bun and boots with bells'],
