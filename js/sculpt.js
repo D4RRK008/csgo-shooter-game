@@ -135,12 +135,12 @@ function sculptHair(c, W, hp, kind) {
 }
 
 /* five jointed fingers, half closed the way the weapon grips expect */
-function sculptHand(W, s, c, tip) {
+function sculptHand(W, s, c, tip, nail) {
   const { V, loft, tube, done, bx } = Clay, m = W === FORM.female ? .92 : 1.12, S = [], q = (x, y, z) => V(-s * x * m, y * m, z * m); 
   S.push(loft([[-.092, .012, .038, .04], [-.075, .0165, .041, .042], [-.045, .017, .038, .038], [-.015, .0165, .029, .029], [.008, .0175, .025, .026]].map(r => [r[0] * m, ...r.slice(1).map(v => v * m)]), c, { n: 12, p: 2.7, f: v => { v.x += -s * .004 * m * clamp(-v.y / .08, 0, 1); } }));
-  for (let i = 0; i < 4; i++) { const z = -.031 + i * .0205, l = [1, 1.09, 1.03, .84][i], f = q(.004, -.082, z), k = q(.003, -.118 * (.55 + l * .45), z * 1.02), n = q(.034 * l, -.133 * (.6 + l * .4), z * 1.02), t = q(.052 * l, -.107, z); S.push(tube([f, V(0, 0, 0).lerpVectors(f, k, .55), k, V(0, 0, 0).lerpVectors(k, n, .5), n, V(0, 0, 0).lerpVectors(n, t, .7), t], [.0104, .0098, .0104, .0091, .0094, .0083, .0052].map(r => r * m), i => i < 2 && tip ? tip : c, { n: 6, up: V(0, 0, -1) })); }
-  S.push(tube([q(.002, -.018, -.022), q(.01, -.042, -.044), q(.022, -.07, -.056), q(.038, -.092, -.056), q(.046, -.1, -.054)], [.014, .0135, .0112, .0098, .005].map(r => r * m), i => i < 1 && tip ? tip : c, { n: 6, up: V(0, 0, -1) }));
-  return done(S, .35, .05);
+  for (let i = 0; i < 4; i++) { const z = -.031 + i * .0205, l = [1, 1.09, 1.03, .84][i], f = q(.004, -.082, z), k = q(.003, -.118 * (.55 + l * .45), z * 1.02), n = q(.034 * l, -.133 * (.6 + l * .4), z * 1.02), t = q(.052 * l, -.107, z); S.push(tube([f, V(0, 0, 0).lerpVectors(f, k, .55), k, V(0, 0, 0).lerpVectors(k, n, .5), n, V(0, 0, 0).lerpVectors(n, t, .7), t], [.0106, .0102, .0104, .0097, .0097, .009, .0058].map(r => r * m), i => i < 2 && tip ? tip : c, { n: 8, wide: 1.06, up: V(0, 0, -1) })); if (nail) S.push(place(Clay.paint(new THREE.IcosahedronGeometry(.0068 * m, 0), nail).scale(.5, 1.15, .85), t.x - s * .0072 * m, t.y - .004 * m, t.z)); }
+  S.push(tube([q(.002, -.018, -.022), q(.01, -.042, -.044), q(.022, -.07, -.056), q(.038, -.092, -.056), q(.046, -.1, -.054)], [.0185, .0165, .0122, .0104, .0056].map(r => r * m), i => i < 1 && tip ? tip : c, { n: 8, up: V(0, 0, -1) }));
+  return done(S, .6, .035);
 }
 /* boots: upper, toe cap, tongue, laces, welt and a lugged sole. h: shaft height on the shin, plat: extra sole */
 function sculptBoot(W, c, o = {}) {

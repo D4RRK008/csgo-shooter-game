@@ -3,7 +3,7 @@
    lids are separate pieces. Everything is worked out from how far through the reload you are (0 to 1), so it matches the real timing. */
 const MAGCUT = { p9: [1, -.105], wasp: [-.1, -.02], kite: [-.1, -.02], ak: [-.1, .006], hog: [-.06, -.02], long: [-.08, .005] };
 const magPart = (id, p) => { // which model pieces come off with the magazine
-  if (id === 'mag44') return p.t === 'z' && (p.r0 === .037 || p.z0 === -.068); if (id === 'breach') return p.t === 'p' && (p.w === .058 || p.w === .0605); /* the pump */ if (id === 'hog' && p.t === 'z' && p.r0 === .008) return true;
+  if (id === 'mag44') return p.t === 'z' && (p.r0 === .037 || p.z0 === -.068); if (id === 'breach') return p.t === 'p' && (p.w === .058 || p.w === .0605 || p.mv); /* the pump */ if (id === 'hog' && p.t === 'z' && p.r0 === .008) return true;
   const m = MAGCUT[id]; if (!m || p.t !== 'p') return false; const z = p.pts.map(q => q[0]), y = p.pts.map(q => q[1]); return Math.max(...z) <= m[0] && Math.max(...y) <= m[1] && Math.min(...z) > -.3;
 };
 const BRASS = '#d0a040', magExtra = (id, spent) => { // the part of a magazine normally hidden inside the gun, with the top rounds showing

@@ -23,7 +23,7 @@ const FP = {
   },
   build(e, inner) {
     const left = new THREE.Group(), right = new THREE.Group(); inner.add(left, right); inner.userData.left = left; inner.userData.right = right; // the left hand and arm move as one when reloading
-    const id = e.held, cfg = e.cfg, H = this.hands(id, cfg.gloves === 'none' ? cfg.skin : cfg.gloves, cfg.gloves !== 'none');
+    const id = e.held, cfg = e.cfg; Hands.nail = cfg.shirt === 'beach' ? cfg.shirtC : null; const H = this.hands(id, cfg.gloves === 'none' ? cfg.skin : cfg.gloves, cfg.gloves !== 'none');
     for (const [s, P] of [['r', e.av.parts.armR], ['l', e.av.parts.armL]]) {
       const w = H[s], L = H[s.toUpperCase()]; if (!w || !P.children[0].visible) { for (const q of L) q.dispose(); continue; }
       const m = new THREE.Mesh(L[0].name === 'done' ? L[0] : crisp(mergeGeo(L)), VC); m.userData.fp = 'hand' + s; (s === 'l' ? left : right).add(m); if (s === 'l') { m.geometry.computeBoundingBox(); const b = m.geometry.boundingBox; left.userData.c = [(b.min.x + b.max.x) / 2, b.min.y + .02, (b.min.z + b.max.z) / 2]; if (H.cl) left.userData.c = H.cl; }
