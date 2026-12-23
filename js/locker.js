@@ -3,18 +3,21 @@ const Bank = {
   state: 'load', wallet: 0, uid: null, owner: false, write: false, walletOk: false,
   local: Object.assign({ earned: 0 }, store.get('shop', {})), saveLocal() { store.set('shop', this.local); }, // 'shop' is the old name of this save
   async init() {
-    if (!window.claude || !claude.use) return this.set('off'); const slow = setTimeout(() => this.state === 'load' && this.set('slow'), 10000), dead = () => { clearTimeout(slow); this.write = false; this.set('off'); };
+    if (!window.claude || !claude.use) return Cloud.start(); const slow = setTimeout(() => this.state === 'load' && this.set('slow'), 10000), dead = () => { clearTimeout(slow); this.write = false; this.set('off'); };
     try {
-      const [db, user] = await Promise.all([claude.use('db'), claude.use('user')]); if (!db || !user) return dead(); this.db = db; this.uid = await user.id(); this.write = !!this.uid && await user.can('data.write') !== false; if (!this.write) return dead(); const boss = await user.isOwner() === true;
-      db.collection('data/users/' + this.uid).onSnapshot(s => { let packs = null; for (const d of s.docs) { const v = d.data() || {}; if (d.id === 'wheel') packs = v; else if (d.id === 'wallet') this.wallet = Math.round(cNum(v.earned, 0, 1e7, 0)); } if (s.metadata.fromCache && !this.walletOk) return; const first = !this.walletOk; if (first) { this.walletOk = true; Account.owner(this.uid); this.owner = boss; clearTimeout(slow); this.set('on'); this.flush(); } if (packs || Packs.got.length) Packs.sync(packs || {}); if (first) { if (boss) Packs.all(); Account.load(s.docs); } this.show(); }, dead);
+      const [db, user] = await Promise.all([claude.use('db'), claude.use('user')]); if (!db || !user) return dead(); const uid = await user.id(); if (!uid || await user.can('data.write') === false) return dead(); this.connect(db, uid, await user.isOwner() === true, dead, slow);
     } catch (e) { dead(); }
+  },
+  connect(db, uid, boss, dead, slow) { // db: claude.ai's, or Firestore outside it
+    this.db = db; this.uid = uid; this.write = true;
+    db.collection('data/users/' + this.uid).onSnapshot(s => { let packs = null; for (const d of s.docs) { const v = d.data() || {}; if (d.id === 'wheel') packs = v; else if (d.id === 'wallet') this.wallet = Math.round(cNum(v.earned, 0, 1e7, 0)); } if (s.metadata.fromCache && !this.walletOk) return; const first = !this.walletOk; if (first) { this.walletOk = true; Account.owner(this.uid, Cloud.live && s.docs.some(d => d.id === 'acct')); this.owner = boss; clearTimeout(slow); this.set('on'); this.flush(); } if (packs || Packs.got.length) Packs.sync(packs || {}); if (first) { if (boss) Packs.all(); Account.load(s.docs); } this.show(); }, dead);
   },
   set(s) { if (this.state === s) return; this.state = s; this.show(); Packs.draw(); },
   show() { const n = Lobby.on && $('who').children[1]; if (n) n.textContent = `${this.balance} Scrap`; if (UI.screen === 'packs') $('wbal').textContent = `${this.balance} Scrap to spend`; },
   get balance() { return Math.max(0, START + this.wallet + this.local.earned - Packs.spent); },
   earn(n) { this.local.earned += n; this.saveLocal(); this.flush(); },
   async flush() { const n = this.local.earned; if (!this.write || !this.walletOk || !n || this.flushing) return; this.flushing = true; try { const ref = this.db.doc('data/users/' + this.uid + '/wallet'), s = await ref.get(), was = s.exists ? cNum(s.data().earned, 0, 1e7, 0) : 0; await ref.set({ earned: was + n }); this.wallet = was + n; this.local.earned -= n; this.saveLocal(); } catch (e) { this.denied(e); } this.flushing = false; this.show(); },
-  denied(e) { if (e && e.code === 'invalid_argument') { this.write = false; this.set('off'); } },
+  denied(e) { if (e && ['invalid_argument', 'permission-denied'].includes(e.code)) { this.write = false; this.set('off'); } },
 };
 const Locker = {
   kind: 'all', pics: {}, backs: {},

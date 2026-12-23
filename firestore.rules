@@ -1,0 +1,24 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // A player's save. Only that player can read or change it.
+    match /data/users/{uid}/{name} {
+      function mine() { return request.auth != null && request.auth.uid == uid; }
+      function known() { return name.matches('^(acct|look|wallet|wheel|friends|(fit|gun)-[a-z0-9]{1,20})$'); }
+      function fields() {
+        let d = request.resource.data;
+        return name == 'acct' ? d.keys().hasOnly(['name', 'worn', 'at', 'stats', 'made']) && d.name is string && d.name.size() <= 16 && d.worn is map && d.stats is map
+          : name == 'wallet' ? d.keys().hasOnly(['earned']) && d.earned is number && d.earned >= 0 && d.earned <= 10000000
+          : name == 'wheel' ? d.keys().hasOnly(['got', 'paid', 'fw', 'fu', 'ch', 'eq']) && d.got is list && d.got.size() <= 500 && d.eq is map
+          : d.keys().hasOnly(['j']) && d.j is string && d.j.size() <= 400000;
+      }
+      allow read, delete: if mine();
+      allow create, update: if mine() && known() && fields();
+    }
+    // The game's owner, who gets every item. Add yourself in the Firebase console: nobody can do it from the game.
+    match /owners/{uid} {
+      allow get: if request.auth != null && request.auth.uid == uid;
+    }
+    // Everything else stays closed.
+  }
+}

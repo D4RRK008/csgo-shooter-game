@@ -20,9 +20,25 @@ Then go to http://localhost:8000. The first load needs an internet connection, b
 - A Weapons menu, a Locker and a player profile
 - Touch controls for phones
 
-## What needs claude.ai
+## Accounts
 
-Accounts, friends, parties, online matches and online chat use services that claude.ai gives to the page. Hosted anywhere else, the game still plays against bots and saves progress in the browser, but those online features are switched off.
+On claude.ai, players use their claude.ai sign-in. Anywhere else, the game has its own sign-up and log-in with an email and password, kept by [Firebase](https://firebase.google.com). Until you set it up, everyone plays as a guest and progress is saved in the browser.
+
+To switch it on:
+
+1. In the [Firebase console](https://console.firebase.google.com), create a project.
+2. Open **Authentication**, press **Get started**, and turn on **Email/Password**.
+3. Open **Firestore Database** and create a database in production mode. In its **Rules** tab, replace everything with the contents of `firestore.rules` and press **Publish**. Without these rules, saving won't work.
+4. In **Project settings**, under **Your apps**, add a web app. Copy its `apiKey`, `authDomain`, `projectId` and `appId` into `js/cloud-config.js`. These values are meant to be public. Never add a service account key.
+5. In **Authentication**, under **Settings**, then **Authorized domains**, add the address you host the game on, such as `yourname.github.io`.
+
+To give your own account every item, sign up in the game and copy your User UID from **Authentication**, then **Users**. In Firestore, start a collection called `owners` and add an empty document with that UID as its ID.
+
+Each player can only read and change their own save. Progress is counted in the player's browser, so a determined player could still cheat on their own account.
+
+## What only works on claude.ai
+
+Friends, parties, online matches and online chat use services that claude.ai gives to the page. Hosted anywhere else, those are switched off.
 
 ## Controls
 
@@ -48,4 +64,6 @@ The full list is in Settings.
 - `js/weapons.js`, `js/models.js`: weapon stats and shapes
 - `js/packs.js`, `js/fx.js`, `js/finishes.js`: pack items, odds and weapon skins
 - `js/body.js`, `js/avatar.js`: characters
-- `js/net.js`, `js/party.js`, `js/friends.js`, `js/account.js`: online features
+- `js/account.js`: saving progress to an account
+- `js/cloud.js`, `js/cloud-config.js`, `firestore.rules`: sign-up and log-in outside claude.ai
+- `js/net.js`, `js/party.js`, `js/friends.js`: online matches and friends

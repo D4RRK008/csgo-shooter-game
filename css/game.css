@@ -250,3 +250,6 @@ body.touch #chat.open,.nodesk{left:50%;top:8px;bottom:auto;transform:translateX(
 @media(max-width:760px),(max-height:560px){#arms .paper{height:100%}.rack{gap:10px}.rack>div{gap:8px}.rack h3{font-size:15px}.gcard b{font-size:14px;padding:0 7px 5px}.gcard i{right:7px;bottom:8px;gap:5px}.gcard s{width:6px;height:6px}.gcard em{font-size:11px;padding:3px 5px;top:5px;right:5px}.gview{grid-template-columns:minmax(0,1fr) 200px;gap:12px}.gbar b{font-size:18px}.gskins .gcard span{padding:0 7px 9px}}
 @media(max-width:760px) and (min-height:561px){.rack{grid-template-columns:repeat(2,minmax(0,1fr))}.gview{grid-template-columns:minmax(0,1fr)}.gskins{grid-template-columns:repeat(2,minmax(0,1fr))}#rail button{padding-left:0;padding-right:0}}
 @media(max-height:560px){#arms .paper{padding-top:0}#arms header{background:#251513;padding:8px 0 6px;margin:0}#arbig img{height:calc(100vh - 172px);min-height:110px;aspect-ratio:auto}.gbar{margin-top:8px}}
+/* sign up and log in */
+#clform,#clin,#cldel{display:grid;gap:10px;margin:0 0 14px}#clform[hidden],#clin[hidden],#cldel[hidden]{display:none}#clform .note{margin:0}#clin{margin-top:16px;padding-top:12px;border-top:2px solid #cdb992}#clwho{overflow-wrap:anywhere}#clmsg{font-weight:600;margin:0 0 10px}#clmsg:empty{display:none}
+#side #gologin{width:100%}@media(max-width:760px),(max-height:560px){#side #gologin{width:auto}}
