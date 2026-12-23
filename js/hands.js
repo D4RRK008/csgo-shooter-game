@@ -54,6 +54,6 @@ const Hands = {
   bone(l, a, b, c, lay, end) { return [lay(Clay.loft([[-a * .75, a * .45], [-a * .35, a * .92], [l * .22, a * .96], [l * .7, b * .96], [l, b], [l + b * (end ? .4 : .3), b * .82], [l + b * .72, b * .34]].map(r => [r[0], r[1], r[1], r[1]]), c, { n: 9, p: 2.2 }))]; },
 };
 {
-  const old = firstArm; firstArm = function (a, k) { const c = a.cfg; return a.sculpted || c.shirt === 'summer' && c.pants === 'summer' && !Object.keys(c.paint || {}).length && !(c.pics || []).length ? Hands.arm(a, k) : old(a, k); };
+  const old = firstArm; firstArm = function (a, k) { const c = a.cfg; return a.sculpted ? Hands.arm(a, k) : old(a, k); };
   FP.hands = function (id, c, glove) { return Hands.view(id, c, glove); }; Knife.hand = function (s, cfg) { return Hands.knife(s, cfg); };
 }

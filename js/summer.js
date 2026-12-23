@@ -1,46 +1,7 @@
-/* Summer Girl set: character, Kite skin, two banners and a spray. Sprays are painted on walls with T, one per player. */
+/* Summer set: Kite skin, two banners and a spray. Sprays are painted on walls with T, one per player. */
 const wideArt = s => svgURI(`viewBox="0 0 480 120" preserveAspectRatio="xMidYMid slice">${s}`);
-const SUMC = ['#ee7a5c', '#2f63b4', '#f1c653', '#8fd3e6', '#f2a07e', '#f1ebda']; // print colours, over the blue of the cloth
-function floral(x, c, seed, sy = .55, x0 = 0, y0 = 0, w = 128, h = 128) { // flower-like splodges. sy undoes the stretch of the body part it is worn on
-  x.save(); x.scale(1, sy); y0 /= sy; h /= sy;
-  let s = seed; const r = () => (s = (s * 16807) % 2147483647) / 2147483647; x.fillStyle = c; x.fillRect(x0, y0, w, h);
-  for (let i = 0, n = Math.round(w * h / 60); i < n; i++) { const X = x0 + r() * w, Y = y0 + r() * h, a = r() * 6.3, z = 1.9 + r() * 1.9; x.fillStyle = SUMC[i % SUMC.length]; x.beginPath(); for (let k = 0; k < 3; k++) { const b = a + k * 2.1; x.moveTo(X + z, Y); x.ellipse(X + Math.cos(b) * z * .8, Y + Math.sin(b) * z * .8, z, z * .72, b, 0, 6.3); } x.fill(); } x.restore();
-}
 const inside = (x, pts, f) => { x.save(); x.beginPath(); pts.forEach((p, i) => p.length > 2 ? x.quadraticCurveTo(...p) : x[i ? 'lineTo' : 'moveTo'](...p)); x.closePath(); x.clip(); f(); x.restore(); };
 const cord = (x, c, w, pts) => { x.strokeStyle = c; x.lineWidth = w; x.lineCap = x.lineJoin = 'round'; x.beginPath(); pts.forEach((p, i) => p.length > 2 ? x.quadraticCurveTo(...p) : x[i ? 'lineTo' : 'moveTo'](...p)); x.stroke(); };
-function summerTorso(x, c, side) {
-  const A = c.shirtC, k = shade(A, .82), d = shade(c.skin, .84); x.fillStyle = c.skin; x.fillRect(0, 0, 128, 128);
-  if (side === 'front') {
-    for (const s of [-1, 1]) { const X = v => 64 + s * v, cup = [[X(33), 20], [X(47), 36, X(52), 62], [X(28), 68, X(4), 62], [X(14), 40, X(33), 20]]; inside(x, cup, () => floral(x, A, 31 + s)); cord(x, k, 2.4, [...cup, cup[0]]); cord(x, k, 2.6, [[X(33), 21], [X(27), 8], [X(17), 0]]); }
-    cord(x, k, 3, [[0, 63], [30, 66, 60, 62], [98, 66, 128, 63]]); cord(x, d, 2, [[64, 76], [64, 92]]); x.fillStyle = shade(c.skin, .6); x.beginPath(); x.ellipse(64, 96, 1.6, 2.6, 0, 0, 7); x.fill(); // band and navel
-    inside(x, [[34, 111], [64, 116, 94, 111], [88, 128], [40, 128]], () => floral(x, c.pantsC, 77)); cord(x, k, 2.2, [[0, 102], [16, 105, 34, 111], [64, 116, 94, 111], [112, 105, 128, 102]]); cord(x, k, 2, [[34, 111], [40, 128]]); cord(x, k, 2, [[94, 111], [88, 128]]);
-  } else if (side === 'back') { cord(x, d, 2.5, [[64, 14], [64, 100]]); cord(x, k, 3, [[0, 63], [128, 63]]); for (const s of [-1, 1]) { cord(x, k, 2.4, [[64, 63], [64 + s * 13, 54], [64 + s * 15, 66], [64, 63]]); cord(x, k, 2.2, [[64, 63], [64 + s * 6, 88]]); cord(x, k, 2.4, [[64 + s * 17, 0], [64 + s * 5, 7]]); } inside(x, [[36, 110], [64, 113, 92, 110], [80, 128], [48, 128]], () => floral(x, c.pantsC, 91)); cord(x, k, 2.2, [[0, 102], [18, 106, 36, 110], [64, 113, 92, 110], [110, 106, 128, 102]]); cord(x, k, 2, [[36, 110], [48, 128]]); cord(x, k, 2, [[92, 110], [80, 128]]); }
-  else { cord(x, k, 3, [[0, 63], [128, 63]]); cord(x, k, 2.2, [[0, 102], [128, 102]]); }
-}
-function summerLeg(x, c, leg, s) { // leg R or L, s: which side of it
-  const k = shade(c.shirtC, .82), d = shade(c.skin, .8); x.fillStyle = c.skin; x.fillRect(0, 0, 128, 128); const inner = s === (leg === 'R' ? 'L' : 'R'), flip = (leg === 'R') === (s === 'F'); // flip: the inner edge is on the right of the picture
-  if (inner) { floral(x, c.pantsC, 53, .3, 0, 0, 128, 14); cord(x, k, 1.2, [[0, 14], [128, 14]]); }
-  if (s === 'F' || s === 'B') { const X = v => flip ? 128 - v : v, w = s === 'F' ? 56 : 40, y = 16; inside(x, [[X(0), 0], [X(w), 0], [X(w * .4), y * .5, X(8), y], [X(0), y]], () => floral(x, c.pantsC, 61, .3)); cord(x, k, 2.2, [[X(w), 0], [X(w * .4), y * .5, X(8), y], [X(0), y]]); }
-  if (leg === 'L' && s === 'F') { x.save(); x.translate(72, 32); x.scale(1.5, .42); x.rotate(-.18); for (const q of [-1, 1]) { cord(x, '#2a1a1c', 1.6, [[0, -2], [q * 9, -17, q * 19, -12], [q * 18, -1, q * 2, 2], [q * 15, 3, q * 12, 11], [q * 6, 12, 0, 3]]); cord(x, '#2a1a1c', 1, [[q * 2, 0], [q * 14, -9]]); cord(x, '#2a1a1c', 1, [[0, -4], [q * 3, -10]]); } cord(x, '#2a1a1c', 2, [[0, -4], [0, 7]]); x.restore(); } // butterfly
-  if (s === 'F') { for (const X of [30, 48, 65, 81]) cord(x, d, 2, [[X, 119], [X, 128]]); for (const X of [18, 39, 56, 73, 90]) { x.fillStyle = shade(c.skin, 1.12); x.fillRect(X - 4, 121, 8, 3); } } // toes
-}
-function moodyFace(x, c) { // half-closed eyes, low straight brows, red shadow, small nose, full lips
-  const K = c.skin, ink = '#22100f', glow = (X, Y, rx, ry, col) => { x.save(); x.translate(X, Y); x.scale(1, ry / rx); const g = x.createRadialGradient(0, 0, 0, 0, 0, rx); g.addColorStop(0, col); g.addColorStop(1, col.replace(/[\d.]+\)$/, '0)')); x.fillStyle = g; x.beginPath(); x.arc(0, 0, rx, 0, 7); x.fill(); x.restore(); };
-  glow(64, 122, 46, 12, 'rgba(90,38,34,.28)'); glow(16, 88, 26, 34, 'rgba(110,50,44,.2)'); glow(112, 88, 26, 34, 'rgba(110,50,44,.2)');
-  for (const s of [-1, 1]) {
-    const X = v => 64 + s * v; glow(X(31), 50, 23, 14, 'rgba(136,44,48,.62)'); glow(X(33), 65, 18, 8, 'rgba(136,44,48,.34)'); glow(X(11), 58, 8, 20, 'rgba(110,48,42,.26)');
-    const eye = [[X(15), 60.5], [X(21), 57.4, X(31), 56.6], [X(42), 56.4, X(48), 58], [X(43), 63.2, X(32), 63.6], [X(21), 63.4, X(15), 60.5]];
-    inside(x, eye, () => { x.fillStyle = '#e6d8d0'; x.fillRect(0, 40, 128, 40); x.fillStyle = shade(c.eyes, .6); x.beginPath(); x.arc(X(31), 58.6, 6.4, 0, 7); x.fill(); x.fillStyle = c.eyes; x.beginPath(); x.arc(X(31), 58.8, 5.3, 0, 7); x.fill(); x.fillStyle = '#8d7c68'; x.beginPath(); x.arc(X(31), 61, 3, 0, 7); x.fill(); x.fillStyle = '#150b0a'; x.beginPath(); x.arc(X(31), 59.2, 2.5, 0, 7); x.fill(); x.fillStyle = 'rgba(40,14,14,.42)'; x.fillRect(0, 50, 128, 9); x.fillStyle = '#fff'; x.beginPath(); x.arc(X(31) + 2.2, 59, 1, 0, 7); x.fill(); });
-    x.fillStyle = ink; x.beginPath(); x.moveTo(X(14), 61.4); x.quadraticCurveTo(X(20), 55.6, X(31), 54.4); x.quadraticCurveTo(X(44), 54, X(55), 55.4); x.quadraticCurveTo(X(50), 58, X(47.5), 59.6); x.quadraticCurveTo(X(41), 57.4, X(31), 57.6); x.quadraticCurveTo(X(21), 58, X(14), 61.4); x.fill(); // heavy upper lid with a wing
-    cord(x, 'rgba(70,24,24,.75)', 1.1, [[X(20), 63.2], [X(32), 66, X(44), 61.6]]); cord(x, 'rgba(96,34,34,.8)', 1.2, [[X(17), 55.6], [X(30), 48.4, X(47), 51.4]]);
-    x.fillStyle = shade(c.hairC, .85); x.beginPath(); x.moveTo(X(14), 40.4); x.lineTo(X(38), 39.4); x.lineTo(X(52), 43.6); x.lineTo(X(37), 43.6); x.lineTo(X(14.5), 45.6); x.closePath(); x.fill(); // straight, low brow
-    x.fillStyle = shade(K, .4); x.beginPath(); x.ellipse(X(4.6), 78.4, 2.7, 1.5, s * -.35, 0, 7); x.fill(); cord(x, shade(K, .68), 1.3, [[X(8.6), 73], [X(11), 76.6, X(8), 79.4]]);
-  }
-  glow(64, 60, 4, 16, 'rgba(255,222,204,.3)'); glow(64, 73, 5, 4, 'rgba(255,226,210,.42)'); glow(64, 82, 8, 4, 'rgba(110,48,42,.35)');
-  const lip = (col, P) => inside(x, P, () => { x.fillStyle = col; x.fillRect(0, 80, 128, 40); });
-lip('#a35850', [[37, 95.6], [48, 91.6, 57, 89.6], [61.5, 88.8, 64, 90.4], [66.5, 88.8, 71, 89.6], [80, 91.6, 91, 95.6], [76, 95.8, 64, 96.2], [52, 95.8, 37, 95.6]]); lip('#bf776d', [[40, 95.8], [52, 95.8, 64, 96.2], [76, 95.8, 88, 95.8], [78, 103.6, 64, 104], [50, 103.6, 40, 95.8]]);
-  cord(x, '#5c2624', 1.4, [[36, 95.4], [52, 96.4, 64, 96.2], [76, 96.4, 92, 95.4]]); glow(64, 100.6, 9, 2, 'rgba(255,214,204,.5)'); glow(64, 107, 15, 3, 'rgba(100,42,38,.24)');
-}
 function strand(P, w, col, ph, curl) { // one tapered, ridged lock along a curve
   const C = new THREE.CubicBezierCurve3(...P.map(p => new THREE.Vector3(...p))), N = 8, V = [], I = [], t = new THREE.Vector3(), o = new THREE.Vector3(), b = new THREE.Vector3();
   for (let i = 0; i <= N; i++) { const k = i / N, q = C.getPoint(k); C.getTangent(k, t); o.set(q.x, (q.y - .2) * .6, q.z).normalize(); b.crossVectors(t, o).normalize(); o.crossVectors(b, t).normalize(); const s = Math.sin(k * 9 + ph) * curl * 1.35 * k; q.addScaledVector(b, s).addScaledVector(o, Math.cos(k * 6 + ph) * curl * .6 * k); const W = w * (i === N ? .02 : Math.min(1, .5 + k * 2.2) * Math.pow(1 - k, .55)); for (const [a, e] of [[1, 0], [0, .62], [-1, 0], [0, -.4]]) V.push(q.x + b.x * a * W + o.x * e * W, q.y + b.y * a * W + o.y * e * W, q.z + b.z * a * W + o.z * e * W); if (i) for (let j = 0; j < 4; j++) { const A = i * 4 - 4 + j, B = i * 4 - 4 + (j + 1) % 4; I.push(A, B, A + 4, B, B + 4, A + 4); } }
@@ -58,17 +19,7 @@ function shagHair(h) { // thick wavy layers from a middle part that flick out at
   }
   add([[-.01, .42, -.16], [-.03, .48, -.25], [-.075, .38, -.25], [-.05, .23, -.235]], .02, .015); return L;
 }
-const SUMMER = () => Object.assign(cloneCfg(DEFAULTS.female), { height: 1, build: .92, bust: 1.15, skin: '#c48f7e', face: 'moody', eyes: '#75685a', hair: 'shag', hairC: '#3b2122', shirt: 'summer', shirtC: '#4aa3cf', shirtC2: '#ee7a5c', pants: 'summer', pantsC: '#4aa3cf', shoesC: '#c48f7e', gloves: 'none', hat: 'none', back: 'none', gun: '#4aa3cf', blocks: [
-  ...[-1, 1].flatMap(s => { const a = s > 0 ? 'armR' : 'armL', b = '#3f8fb8', X = .285; return [['cube', a, [0, -.485, 0], [0, 0, 0], [.205, .022, .215], '#e8e3da'], ['cube', a, [0, -.485, 0], [0, 45, 0], [.17, .028, .17], '#cfd3d6'],
-    ['cube', 'torso', [s * X, .15, -.034], [30, 0, 0], [.02, .05, .024], b], ['cube', 'torso', [s * X, .15, .034], [-30, 0, 0], [.02, .05, .024], b], ['cube', 'torso', [s * (X + .05), .07, -.02], [8, 0, s * 16], [.02, .12, .02], b], ['cube', 'torso', [s * (X + .05), .08, .02], [-10, 0, s * 16], [.02, .1, .02], b]]; }), ['ball', 'torso', [0, .625, -.152], [0, 0, 0], [.028, .028, .028], '#e9e4dc'], ['ball', 'torso', [0, .222, -.15], [0, 0, 0], [.02, .02, .02], '#dfe3e6']].map(([s, at, p, r, z, c]) => ({ s, at, p, r, z, c, m: 'plastic', k: 1 })) });
-let seatMat; const summerCloth = c => { if (!seatMat) { const v = document.createElement('canvas'); v.width = 192; v.height = 600; const x = v.getContext("2d"); x.scale(3, 3); floral(x, c.pantsC, 77, 1, 0, 0, 64, 200); const t = new THREE.CanvasTexture(v); t.colorSpace = THREE.SRGBColorSpace; seatMat = new THREE.MeshLambertMaterial({ map: t }); } return seatMat; };
-function summerSeat(c) { // joins the front and back of the bottoms underneath, in the same print
-  const S = new THREE.CatmullRomCurve3([[.07, .017, -.0985], [.071, -.01, -.1], [.07, -.05, -.101], [.066, -.088, -.094], [.064, -.114, -.058], [.064, -.123, 0], [.068, -.125, .07], [.076, -.116, .14], [.084, -.09, .194], [.088, -.045, .21], [.087, -.01, .205], [.08, .02, .186]].map(p => new THREE.Vector3(...p)), false, 'centripetal').getPoints(26), N = 8, P = [], U = [], I = [], edge = [[], []];
-  S.forEach((p, i) => { const t = S[Math.min(26, i + 1)].clone().sub(S[Math.max(0, i - 1)]), n = new THREE.Vector3(0, -t.z, t.y).normalize(); for (let j = 0; j <= N; j++) { const u = j / N * 2 - 1, d = -.003 * u * u, o = [u * p.x, p.y - n.y * d * -1, p.z - n.z * d * -1]; P.push(...o); U.push(.5 + u * .5, i / 26); if (j === 0 || j === N) edge[j ? 1 : 0].push(new THREE.Vector3(...o)); if (i && j) { const a = (i - 1) * (N + 1) + j - 1, b = a + N + 1; I.push(a, a + 1, b, a + 1, b + 1, b, a, b, a + 1, a + 1, b, b + 1); } } });
-  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); g.setIndex(I); return [crisp(g), ...edge.map(e => Clay.done([Clay.tube(e, .0048, shade(c.shirtC, .82), { n: 5 })], 0, 0))];
-}
-const freshLook = c => { if (c && c.body === 'female' && c.shirt === 'summer') { const { guns, ...n } = SUMMER(); Object.assign(c, n); } return c; }; // looks saved before this set was improved
-CHARS.summer = { make: SUMMER, bg: '#2a1522' };
+const freshLook = c => { if (c && (c.shirt === 'summer' || c.pants === 'summer')) { const { guns } = c; for (const k of Object.keys(c)) delete c[k]; Object.assign(c, cloneCfg(DEFAULTS.female), { paint: blankPaint() }, guns ? { guns } : {}); } return c; }; // Summer Girl was taken out of the game: anyone still wearing her gets the default character
 
 /* the rifle: the Kite with the same print worked out in the shader, and a flower on a chain */
 FX.breeze = (() => {

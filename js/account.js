@@ -2,7 +2,7 @@
    Everything is private to the player, under data/users/<id>/:
    acct { name, stats, worn, at, made }   look { j }   fit-<id> { j }   gun-<id> { j }   and wallet, wheel (locker.js, packs.js) */
 const Account = {
-  ready: false, busy: false, saved: 0, err: '', made: 0, zero: () => ({ m: 0, w: 0, k: 0, d: 0 }),
+  ready: false, busy: false, saved: 0, err: '', made: 0, zero: () => ({ m: 0, w: 0, k: 0, d: 0, bp: 0 }),
   col: n => Bank.db.doc('data/users/' + Bank.uid + '/' + n), str: v => JSON.stringify(v, packR), parse(d) { try { return JSON.parse(d.j, packV); } catch (e) { return null; } },
   nums(s) { const o = this.zero(); for (const k in o) o[k] = Math.floor(cNum((s || {})[k], 0, 1e9, 0)); return o; },
   owner(uid, full) { // this browser last held someone else's progress, or a guest's when the account already has a save (full): put it away before loading this account

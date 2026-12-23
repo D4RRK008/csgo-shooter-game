@@ -47,11 +47,11 @@ const shade = (hex, k) => { const c = new THREE.Color(hex), f = v => clamp(Math.
 /* ---------- catalogue ---------- */
 const CAT = {
   skin: ['#fbdcc4', '#eebb96', '#d99a6c', '#b87647', '#8a5230', '#5b3420', '#3b2217', '#9fb0a0'],
-  face: [['calm', 'Calm'], ['grin', 'Grin'], ['angry', 'Angry'], ['smirk', 'Smirk'], ['tired', 'Tired'], ['shout', 'Shout'], ['cheery', 'Cheery'], ['scarred', 'Scarred'], ['skull', 'Skull paint'], ['hare', 'Harrow mask'], ['moody', 'Moody']],
+  face: [['calm', 'Calm'], ['grin', 'Grin'], ['angry', 'Angry'], ['smirk', 'Smirk'], ['tired', 'Tired'], ['shout', 'Shout'], ['cheery', 'Cheery'], ['scarred', 'Scarred'], ['skull', 'Skull paint'], ['hare', 'Harrow mask']],
   beard: [['none', 'None'], ['stubble', 'Stubble'], ['tache', 'Moustache'], ['full', 'Full beard']],
   hair: [['none', 'Bald'], ['buzz', 'Buzz cut'], ['short', 'Short'], ['swept', 'Swept'], ['spiky', 'Spiky'], ['mohawk', 'Mohawk'], ['bob', 'Bob'], ['long', 'Long'], ['pony', 'Ponytail'], ['buns', 'Twin buns'], ['afro', 'Afro'], ['braids', 'Braids'], ['shag', 'Shag']],
-  shirt: [['tee', 'T-shirt'], ['tank', 'Tank top'], ['tactical', 'Plate vest'], ['hoodie', 'Hoodie'], ['jacket', 'Bomber'], ['flannel', 'Flannel'], ['jersey', 'Jersey'], ['suit', 'Suit'], ['camo', 'Field shirt'], ['striped', 'Striped knit'], ['bikini', 'Bikini top'], ['goth', 'Nocturne corset coat'], ['wraith', 'Wraith field top'], ['hare', 'Harrow wrapped top'], ['summer', 'Summer Girl top']],
-  pants: [['jeans', 'Jeans'], ['cargo', 'Cargos'], ['joggers', 'Joggers'], ['shorts', 'Shorts'], ['camo', 'Camo'], ['ripped', 'Ripped'], ['skirt', 'Skirt and leggings'], ['bikini', 'Bikini bottoms'], ['goth', 'Nocturne skirt'], ['wraith', 'Wraith field trousers'], ['hare', 'Harrow leg wraps'], ['summer', 'Summer Girl bottoms']],
+  shirt: [['tee', 'T-shirt'], ['tank', 'Tank top'], ['tactical', 'Plate vest'], ['hoodie', 'Hoodie'], ['jacket', 'Bomber'], ['flannel', 'Flannel'], ['jersey', 'Jersey'], ['suit', 'Suit'], ['camo', 'Field shirt'], ['striped', 'Striped knit'], ['bikini', 'Bikini top'], ['goth', 'Nocturne corset coat'], ['wraith', 'Wraith field top'], ['hare', 'Harrow wrapped top']],
+  pants: [['jeans', 'Jeans'], ['cargo', 'Cargos'], ['joggers', 'Joggers'], ['shorts', 'Shorts'], ['camo', 'Camo'], ['ripped', 'Ripped'], ['skirt', 'Skirt and leggings'], ['bikini', 'Bikini bottoms'], ['goth', 'Nocturne skirt'], ['wraith', 'Wraith field trousers'], ['hare', 'Harrow leg wraps']],
   hat: [['none', 'None'], ['cap', 'Cap'], ['beanie', 'Beanie'], ['helmet', 'Combat helmet'], ['headset', 'Headset'], ['cowboy', 'Cowboy hat'], ['crown', 'Crown'], ['horns', 'Horns'], ['beret', 'Beret'], ['cone', 'Traffic cone'], ['hood', 'Wraith hood and headset'], ['hare', 'Harrow ears']],
   faceAcc: [['none', 'None'], ['shades', 'Shades'], ['glasses', 'Glasses'], ['balaclava', 'Balaclava'], ['gas', 'Gas mask'], ['patch', 'Eyepatch'], ['bandana', 'Bandana'], ['nvg', 'Night vision']],
   back: [['none', 'None'], ['pack', 'Backpack'], ['cape', 'Cape'], ['sword', 'Crossed swords'], ['radio', 'Field radio'], ['wings', 'Scrap wings'], ['bat', 'Nocturne wings'], ['scarf', 'Wraith scarf tails']],
@@ -67,7 +67,7 @@ const DEFAULTS = {
 const cloneCfg = c => JSON.parse(JSON.stringify(c));
 function randomCfg(body = pick(['male', 'female'])) { // bots: believable operators in field colours
   const c = cloneCfg(DEFAULTS[body]), any = (k, no) => pick(CAT[k].filter(o => !no.includes(o[0]) && !OUTFIT[o[0]]))[0], cloth = ['#6b6a4c', '#4c5642', '#8a7a58', '#a3936f', '#3d4650', '#55616b', '#6e5442', '#34383a', '#7b3f36', '#39595a', '#5b4a63', '#b3a78c'], gear = ['#3a4038', '#2c3033', '#5a5038', '#6d6248', '#33302c'];
-  c.face = any('face', ['skull', 'hare', 'moody']); c.hair = any('hair', body === 'male' ? ['shag', 'bob', 'long', 'pony', 'buns', 'braids'] : ['shag', 'none', 'afro', 'spiky']); c.shirt = any('shirt', ['bikini', 'goth', 'wraith', 'hare', 'summer', 'suit', 'tank']); c.pants = any('pants', ['bikini', 'goth', 'wraith', 'hare', 'summer', 'skirt']);
+  c.face = any('face', ['skull', 'hare']); c.hair = any('hair', body === 'male' ? ['shag', 'bob', 'long', 'pony', 'buns', 'braids'] : ['shag', 'none', 'afro', 'spiky']); c.shirt = any('shirt', ['bikini', 'goth', 'wraith', 'hare', 'suit', 'tank']); c.pants = any('pants', ['bikini', 'goth', 'wraith', 'hare', 'skirt']);
   c.beard = body === 'male' ? pick(CAT.beard)[0] : 'none'; c.skin = pick(CAT.skin.slice(0, 7)); c.hairC = pick(['#1b1412', '#3b2516', '#6b4423', '#a87b3c', '#8b2c1c', '#8e8880']);
   c.shirtC = pick(cloth); c.pantsC = pick(cloth); c.shirtC2 = pick(gear); c.shoesC = pick(['#2a2420', '#5b4632', '#1d1e20', '#7a6748']); c.hatC = pick([...gear, ...cloth]); c.backC = pick(gear); c.gun = '#' + new THREE.Color().setHSL(Math.random(), rand(.3, .7), rand(.25, .5)).getHexString();
   c.hat = Math.random() < .6 ? pick(['cap', 'beanie', 'helmet', 'helmet', 'headset', 'beret']) : 'none'; c.faceAcc = Math.random() < .35 ? pick(['shades', 'glasses', 'balaclava', 'bandana', 'patch']) : 'none'; c.back = Math.random() < .3 ? pick(['pack', 'radio']) : 'none';
@@ -84,7 +84,7 @@ const packR = (k, v) => { if (!Array.isArray(v) || v.length < 500) return v; con
 const unpack = s => { const m = /^P([12])\|([0-9a-fA-F]*)\|([\w-]*)$/.exec(s); if (!m || m[3].length > 4000) return null; const pal = m[2].match(/.{6}/g) || [], w = +m[1], out = []; for (let i = 0; i < m[3].length; i += w) { const n = w === 2 ? PCH.indexOf(m[3][i]) * 64 + PCH.indexOf(m[3][i + 1]) : PCH.indexOf(m[3][i]); out.push(n > 0 && pal[n - 1] ? '#' + pal[n - 1] : 0); } return out; };
 const packV = (k, v) => typeof v === 'string' && /^P[12]\|/.test(v) ? unpack(v) : v;
 function movePaint(p) { for (const [old, L] of [['sleeve', ['aR', 'aL']], ['leg', ['lR', 'lL']]]) { if (p[old]) for (const l of L) for (const s of 'FBRL') p[l + s] ||= p[old].slice(); delete p[old]; } return p; } // looks saved before every face had its own grid
-const SLEEVE = { goth: .84, wraith: .66, hare: 0, summer: 0, bikini: 0, tee: .44, tank: 0, tactical: .44, hoodie: .84, jacket: .84, flannel: .84, jersey: .5, suit: .84, camo: .84, striped: .84 };
+const SLEEVE = { goth: .84, wraith: .66, hare: 0, bikini: 0, tee: .44, tank: 0, tactical: .44, hoodie: .84, jacket: .84, flannel: .84, jersey: .5, suit: .84, camo: .84, striped: .84 };
 function blotch(x, col, seed, w = 128, h = 128) {
   let s = seed; const r = () => (s = (s * 16807) % 2147483647) / 2147483647;
   for (const c of col) { x.fillStyle = c; for (let i = 0; i < 9; i++) { x.beginPath(); x.ellipse(r() * w, r() * h, 8 + r() * 16, 5 + r() * 9, r() * 3, 0, TAU); x.fill(); } }
@@ -103,7 +103,7 @@ function fabric(x, c, k = 1) { // base cloth for the chosen shirt
 }
 function drawTorso(x, c, side) { // side: front | back | side
   const A = c.shirtC, Bc = c.shirtC2, dk = shade(A, .72), F = side === 'front', s = c.shirt;
-  if (s === 'summer') return summerTorso(x, c, side); if (OUTFIT[s]) return OUTFIT[s].torso(x, c, side);
+  if (OUTFIT[s]) return OUTFIT[s].torso(x, c, side);
   if (s === 'bikini') { // full swim top: cups, band and straps
     x.fillStyle = c.skin; x.fillRect(0, 0, 128, 128); x.fillStyle = A; x.fillRect(0, 54, 128, 20);
     if (side !== 'side') { x.fillRect(25, 0, 13, F ? 40 : 64); x.fillRect(90, 0, 13, F ? 40 : 64); } if (F) { x.beginPath(); x.ellipse(36, 50, 33, 30, 0, 0, TAU); x.ellipse(92, 50, 33, 30, 0, 0, TAU); x.fill(); x.fillRect(48, 34, 32, 40); x.fillStyle = Bc; } else x.fillStyle = Bc; x.fillRect(0, 72, 128, 4);
@@ -223,7 +223,7 @@ function drawFace(x, c, arr, painted) { // skin, then paint, then the expression
   const night = dark > PN * 15 * .3; if (night) { x.shadowColor = '#fff'; x.shadowBlur = 5; } // light edge keeps brows and mouth readable on dark paint
   const f = c.face, dk = shade(c.skin, .62), ink = '#1d1412';
   if (c.face === 'skull') return drawSkullFace(x, c); if (c.face === 'hare') return drawHareFace(x, c);
-  if (f === 'moody') return moodyFace(x, c); if (OUTFIT[f]) return OUTFIT[f].face(x, c);
+  if (OUTFIT[f]) return OUTFIT[f].face(x, c);
   x.fillStyle = night ? 'rgba(255,255,255,.2)' : 'rgba(0,0,0,.1)'; x.fillRect(58, 66, 12, 12);
   const eye = (cx) => {
     const squint = f === 'tired' ? 4 : f === 'angry' ? 5 : f === 'shout' ? 11 : 7.5;
@@ -246,9 +246,9 @@ function overlayPaint(x, arr) { if (!arr) return; const s = 128 / PN; for (let i
 function drawRegion(x, c, k, painted = true) {
   const p = k[0], s = k === 'front' ? 'F' : k === 'back' ? 'B' : k[k.length - 1], flat = v => { x.fillStyle = v; x.fillRect(0, 0, 128, 128); };
   if (k === 'front' || k === 'back') drawTorso(x, c, k); else if (p === 'h') s === 'F' ? drawFace(x, c, painted && c.paint && c.paint.hF, painted) : flat(c.face === 'skull' ? '#121113' : c.face === 'hare' ? '#b8ab9b' : c.skin);
-  else if (p === 't') { if (s === 'R' || s === 'L') drawTorso(x, c, 'side'); else if (['tank', 'bikini', 'summer'].includes(c.shirt)) flat(c.skin); else fabric(x, c); }
-  else if (p === 'a') { if (s === 'T') { if (['tank', 'bikini', 'hare', 'summer'].includes(c.shirt)) flat(c.skin); else fabric(x, c); } else if (s === 'U') flat(c.gloves === 'none' ? c.skin : c.gloves); else drawArm(x, c); }
-  else if (s === 'T') flat(c.pants === 'skirt' || c.pants === 'goth' ? '#26242b' : c.pantsC); else if (s === 'U') flat(shade(c.shoesC, c.pants === 'summer' ? .85 : .5)); else if (c.pants === 'summer') summerLeg(x, c, k[1], s); else drawLeg(x, c, s === 'F' || s === 'B');
+  else if (p === 't') { if (s === 'R' || s === 'L') drawTorso(x, c, 'side'); else if (['tank', 'bikini'].includes(c.shirt)) flat(c.skin); else fabric(x, c); }
+  else if (p === 'a') { if (s === 'T') { if (['tank', 'bikini', 'hare'].includes(c.shirt)) flat(c.skin); else fabric(x, c); } else if (s === 'U') flat(c.gloves === 'none' ? c.skin : c.gloves); else drawArm(x, c); }
+  else if (s === 'T') flat(c.pants === 'skirt' || c.pants === 'goth' ? '#26242b' : c.pantsC); else if (s === 'U') flat(shade(c.shoesC, .5)); else drawLeg(x, c, s === 'F' || s === 'B');
   if (painted && k !== 'hF') overlayPaint(x, c.paint && c.paint[k]);
   if (painted) { x.shadowBlur = 0; x.shadowColor = 'transparent'; drawPics(x, c, k, k === 'hF' ? true : undefined); }
 }
@@ -314,7 +314,7 @@ function bodyGear(c, D) { // torso origin is the hip line
   if (c.shirt === 'tactical') { L.push(Bx(.07, .15, .05, -w * .3, .48, -d / 2 - .07, '#191b1a')); }
   if (c.shirt === 'hoodie') L.push(Bx(w * .7, .15, .17, 0, .62, d / 2 + .04, shade(c.shirtC, .82), .3, 0, 0, .06));
   if (c.shirt === 'jacket') L.push(Bx(w * .66, .08, d * 1.04, 0, .675, .01, shade(c.shirtC, .72), 0, 0, 0, .035));
-  if (c.pants === 'summer' || OUTFIT[c.pants] && OUTFIT[c.pants].bare) L.push(Bx(.01, .01, .01, 0, .3, 0, '#2a1d16')); // its cords are drawn on, so no belt
+  if (OUTFIT[c.pants] && OUTFIT[c.pants].bare) L.push(Bx(.01, .01, .01, 0, .3, 0, '#2a1d16')); // its cords are drawn on, so no belt
   else L.push(D.curve ? tint(curve(place(rbox(w * 1.03, .06, d * 1.05, .01, [28, 4, 4]), 0, .025, 0), d), c.pants === 'bikini' ? shade(c.pantsC, .85) : ['wraith', 'hare'].includes(c.pants) ? '#1d1414' : '#2a1d16') : Bx(w * .99, .06, d * 1.05, 0, .025, 0, c.pants === 'bikini' ? shade(c.pantsC, .85) : c.pants === 'wraith' ? '#151517' : '#2a1d16'), Bx(.01, .01, .01, 0, .3, 0, '#2a1d16')); // tiny piece hidden inside the torso: it holds the old buckle's place so saved piece colours still match
   const own = OUTFIT[c.pants] && OUTFIT[c.pants].skirt; if (c.pants === 'goth' || own) for (const [h, r, col, y] of own ? own(c) : [[.36, 1, c.pantsC, 0], [.05, 1.03, c.shirtC2, -.325]]) { // layered skirt with a bright hem
     const g = new THREE.CylinderGeometry(w * (h > .1 ? .72 : .985) * r, w * 1.02 * r, h, 4, 6, true).rotateY(Math.PI / 4).scale(1.05, 1, d / w * 1.12); if (D.curve) { const q = g.attributes.position; for (let i = 0; i < q.count; i++) if (q.getZ(i) > 0) { const Y = q.getY(i) - h / 2 + .03 + y; q.setZ(i, q.getZ(i) + .115 * (Y < -.035 ? 1 : seatAt(.1, Y) / .118)); } } g.computeVertexNormals(); const inn = g.clone().scale(.975, 1, .975), ix = inn.index; if (own) inn.userData = {}; /* its own colour record, or the lining's shade ends up on the outside too */ for (let i = 0; i < ix.count; i += 3) { const a = ix.getX(i); ix.setX(i, ix.getX(i + 1)); ix.setX(i + 1, a); } L.push(tint(place(g, 0, .03 - h / 2 + y, 0), col), tint(place(inn, 0, .03 - h / 2 + y, 0), shade(col, .5)));
@@ -351,13 +351,13 @@ function batWing(s, c) { // bones over a membrane
   const m = new THREE.Mesh(mergeGeo([E([[0, 0], [.3, .3], [.62, .16], [.54, .02], [.55, -.2], [.43, -.17], [.36, -.34], [.25, -.24], [.14, -.34], [.06, -.2]], .012, c), bone([0, 0], [.3, .32], .022), ...tips.map(t => bone([.3, .3], t, .013)), tint(place(new THREE.ConeGeometry(.02, .09, 8), s * .3, .36, 0), '#c9cbd6')]), VC); m.castShadow = true; return m;
 }
 function buildAvatar(cfg, edit) {
-  bustK = clamp(+(cfg.bust ?? 1) || 1, ...BUST); const D = BODY[cfg.body] || BODY.male, cv = document.createElement('canvas'); cv.width = cv.height = cfg.pics && cfg.pics.length || cfg.shirt === 'summer' ? 1536 : 768; const late = picsWait(cfg); let dead = false; movePaint(cfg.paint ||= {}); drawAtlas(cv, cfg);
+  bustK = clamp(+(cfg.bust ?? 1) || 1, ...BUST); const D = BODY[cfg.body] || BODY.male, cv = document.createElement('canvas'); cv.width = cv.height = cfg.pics && cfg.pics.length ? 1536 : 768; const late = picsWait(cfg); let dead = false; movePaint(cfg.paint ||= {}); drawAtlas(cv, cfg);
   const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4; if (late) late.then(() => { if (dead) return; drawAtlas(cv, cfg); tex.needsUpdate = true; if (over) { drawOver(over.cv, cfg); over.tex.needsUpdate = true; } if (edit) Stick.draw(); });
   let over = null; if (cfg.pics && cfg.pics.length) { const c = document.createElement('canvas'); c.width = c.height = 1536; drawOver(c, cfg); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; over = { cv: c, tex: t, mat: new THREE.MeshLambertMaterial({ map: t, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }) }; }
   const mat = new THREE.MeshLambertMaterial({ map: tex, vertexColors: true }), root = new THREE.Group(), body = new THREE.Group(); root.add(body);
   const mk = (geo, par) => { const m = new THREE.Mesh(geo, mat); m.castShadow = true; m.receiveShadow = true; par.add(m); return m; };
   const grp = (par, x, y, z) => { const g = new THREE.Group(); g.position.set(x, y, z); par.add(g); return g; };
-  CUT = [3, 3, 3]; const F = FIG[cfg.shirt === 'summer' && cfg.pants === 'summer' ? 'summer' : cfg.body] || FIG.male, upper = grp(body, 0, SK.HIP, 0), torso = grp(upper, 0, 0, 0), bareTop = ['tank', 'bikini', 'hare', 'summer'].includes(cfg.shirt), fold = bareTop ? .02 : .11;
+  CUT = [3, 3, 3]; const F = FIG[cfg.body] || FIG.male, upper = grp(body, 0, SK.HIP, 0), torso = grp(upper, 0, 0, 0), bareTop = ['tank', 'bikini', 'hare'].includes(cfg.shirt), fold = bareTop ? .02 : .11;
   mk(flesh(F, D, 'torso', faceKeys('t'), 0, TOR, D.curve ? [10, 11, 4] : [6, 8, 3], { fold: bareTop ? .012 : .06, shade: bareTop ? .06 : .16 }), torso);
   const add = (L, par, combo, extra = []) => { if (!L.length && !extra.length) return; const T = (cfg.tint || {})[combo] || {}, part = combo[0] === 'h' ? 'head' : 'torso'; let n = 0; L.forEach((g, i) => { if (T[i]) tint(g, T[i]); }); const all = [...L, ...extra], old = over ? mergeGeo(all.map(g => dice(g.clone(), .13))) : null, W = all.map(g => wear(g, F, D, part, cfg)), pieces = W.map(g => n += g.attributes.position.count / 3), m = new THREE.Mesh(facet(crisp(mergeGeo(W)), .12), VC); m.userData = { pieces, combo }; m.castShadow = true; m.receiveShadow = true; par.add(m);
     if (over) { const X = D.lw / 2 + .004, lb = [D.lw * .985, LEG, D.td * .94], o = new THREE.Mesh(crisp(bend(overGeo(old, combo[0] === 'h' ? [['h', 0, .215, 0, .42, .42, .4, 'RLFBTU']] : [['t', 0, TOR / 2, 0, D.tw, TOR, D.td, 'RLFBTU'], ['lR', X, -LEG / 2, 0, ...lb, 'RFB'], ['lL', -X, -LEG / 2, 0, ...lb, 'LFB']]), v => onBody(F, D, part, v, .007))), over.mat); old.dispose(); o.userData.over = true; o.receiveShadow = true; par.add(o); } };
@@ -365,13 +365,12 @@ function buildAvatar(cfg, edit) {
     const g = new THREE.BoxGeometry(D.tw * .88, .46, .07, D.curve ? 10 : 6, D.curve ? 8 : 4, 1), uv = g.attributes.uv, q = g.attributes.position, [a, b] = REG[f], s = f === 'front' ? -1 : 1; for (let i = 0; i < uv.count; i++) uv.setXY(i, (a + .5 + s * q.getX(i) / D.tw) / 6, 1 - (b + 1 - clamp((q.getY(i) + .36) / TOR, .19, .85)) / 6);
     for (let i = 0; i < q.count; i++) if (Math.abs(q.getY(i)) > .2) q.setX(i, q.getX(i) * (q.getY(i) > 0 ? .74 : .9)); if (D.curve) curve(g, D.td, 0, .36, s * (D.td / 2 + .025)); g.translate(0, .36, s * (D.td / 2 + .025)); mk(facet(crisp(bend(g, v => onBody(F, D, 'torso', v))), .1), torso);
   }
-  if (cfg.pants === 'summer') for (const g of summerSeat(cfg)) torso.add(Object.assign(new THREE.Mesh(g, g.attributes.uv ? summerCloth(cfg) : VC), { castShadow: true, receiveShadow: true }));
   add(bodyGear(cfg, D), torso, ['t', cfg.shirt, cfg.pants, cfg.back].join(), kit(cfg, D));
   const head = grp(upper, 0, SK.SHO, 0); if (F.head) head.scale.setScalar(F.head); mk(flesh(F, D, 'head', faceKeys('h'), .005, .425, F.face ? [18, 26, 6] : [8, 12, 4], {}), head); { const g = new THREE.CylinderGeometry(F.neck * .95, F.neck * 1.12, .15 + (F.up || 0), F.up ? 12 : 8, 2, true).translate(0, .03 + (F.up || 0) / 2, .018), uv = g.attributes.uv, [q, r] = REG.hB; for (let i = 0; i < uv.count; i++) uv.setXY(i, (q + .1 + uv.getX(i) * .8) / 6, 1 - (r + .5) / 6); mk(facet(crisp(g), .05), head); } add(headGear(cfg), head, ['h', cfg.hair, cfg.hat, cfg.faceAcc].join(), headKit(cfg)); if (OUTFIT[cfg.hat]) head.add(Object.assign(new THREE.Mesh(facet(crisp(mergeGeo(OUTFIT[cfg.hat].head(cfg).map(crisp))), .1), VC), { castShadow: true })); if (OUTFIT[cfg.hat] && OUTFIT[cfg.hat].glow) head.add(new THREE.Mesh(crisp(mergeGeo(OUTFIT[cfg.hat].glow(cfg).map(crisp))), BMAT.glow));
   const joints = {}, glove = cfg.gloves === 'none' ? cfg.skin : cfg.gloves;
   const arm = s => { const k = s > 0 ? 'R' : 'L', g = grp(upper, s * F.armX, SK.ARM, 0), K = faceKeys('a' + k), n = 'arm' + k; mk(flesh(F, D, n, K, -.25, .05, [3, 4, 3], { fold, bot: .03, top: .012 }), g); const f = joints['fore' + k] = grp(g, 0, -SK.UA, 0); mk(flesh(F, D, n, K, -.53, -.25, [3, 4, 3], { fold, top: .03, y: -SK.UA }), f); const h = joints['palm' + k] = grp(f, 0, -SK.FA, 0), [p, q] = palm(F, D, s, K, glove); mk(p, h); h.add(new THREE.Mesh(q, VC)); return g; };
-  const own = OUTFIT[cfg.pants], lfold = ['bikini', 'summer', 'hare', 'goth', 'skirt', 'shorts'].includes(cfg.pants) || own && own.skirt ? .02 : .11;
-  const leg = s => { const k = s > 0 ? 'R' : 'L', g = grp(body, s * F.legX, SK.HIP, 0), K = faceKeys('l' + k), n = 'leg' + k; mk(flesh(F, D, n, K, -.37, 0, F.soft ? [8, 10, 4] : [D.curve ? 6 : 3, D.curve ? 6 : 4, 3], { fold: lfold, bot: .03, top: .02 }), g); const f = joints['shin' + k] = grp(g, 0, -SK.TH, 0); mk(flesh(F, D, n, K, -.62, -.37, F.soft ? [4, 7, 4] : [3, 4, 3], { fold: lfold, top: .03, y: -SK.TH }), f); const pd = pads(F, D, s, cfg); if (pd) { f.add(new THREE.Mesh(pd, VC)); } const t = joints['foot' + k] = grp(f, 0, -SK.SH, 0); mk(boot(F, D, K, s, cfg.pants === 'summer'), t); if (own && own.foot) t.add(new THREE.Mesh(own.foot(cfg, F.leg), VC)); return g; };
+  const own = OUTFIT[cfg.pants], lfold = ['bikini', 'hare', 'goth', 'skirt', 'shorts'].includes(cfg.pants) || own && own.skirt ? .02 : .11;
+  const leg = s => { const k = s > 0 ? 'R' : 'L', g = grp(body, s * F.legX, SK.HIP, 0), K = faceKeys('l' + k), n = 'leg' + k; mk(flesh(F, D, n, K, -.37, 0, F.soft ? [8, 10, 4] : [D.curve ? 6 : 3, D.curve ? 6 : 4, 3], { fold: lfold, bot: .03, top: .02 }), g); const f = joints['shin' + k] = grp(g, 0, -SK.TH, 0); mk(flesh(F, D, n, K, -.62, -.37, F.soft ? [4, 7, 4] : [3, 4, 3], { fold: lfold, top: .03, y: -SK.TH }), f); const pd = pads(F, D, s, cfg); if (pd) { f.add(new THREE.Mesh(pd, VC)); } const t = joints['foot' + k] = grp(f, 0, -SK.SH, 0); mk(boot(F, D, K, s), t); if (own && own.foot) t.add(new THREE.Mesh(own.foot(cfg, F.leg), VC)); return g; };
   const parts = { head, torso, armR: arm(1), armL: arm(-1), legR: leg(1), legL: leg(-1) };
   const meat = Object.entries(parts).map(([k, g]) => { const L = []; g.traverse(o => o.isMesh && L.push(o)); return [k, L]; }), bare = on => { for (const [k, L] of meat) for (const o of L) o.visible = !(on && (cfg.off || []).includes(k)); }; bare(cfg.offGame); // cfg.off: body parts taken away, always while building and in the game too when offGame is set. Shapes stay.
   settle(cfg.blocks, D); const blocks = addBlocks(parts, cfg.blocks, joints, F, D), at = (x, y, z) => onBody(F, D, 'torso', new THREE.Vector3(x, y, z), .01);
