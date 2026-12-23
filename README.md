@@ -1,4 +1,4 @@
-# Hard Plastic
+# Cummand
 
 An 18+ round-based shooter that runs in the browser, with low-poly characters, bomb defusal and deathmatch. **It has graphic blood and dismemberment (which can be turned down in Settings) and is for adults only.**
 
@@ -19,6 +19,7 @@ Then go to http://localhost:8000. The first load needs an internet connection, b
 - Item packs with characters, weapon skins, banners and sprays. Packs cost Scrap, which is earned by playing and can't be bought
 - A Weapons menu, a Locker and a player profile
 - Touch controls for phones
+- A Christmas lobby and loading screen. To put them away, remove `class="xmas"` from `<body>` in `index.html`, and change `logo-christmas.webp` to `logo.webp` there
 
 ## Accounts
 
@@ -76,4 +77,5 @@ The full list is in Settings.
 - `js/account.js`: saving progress to an account
 - `js/cloud.js`, `js/cloud-config.js`, `firestore.rules`: sign-up and log-in outside claude.ai
 - `js/cloud-room.js`, `database.rules.json`: online rooms outside claude.ai
+- `js/xmas.js`: the Christmas lobby
 - `js/net.js`, `js/party.js`, `js/friends.js`: online matches and friends

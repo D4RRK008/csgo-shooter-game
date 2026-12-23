@@ -20,7 +20,7 @@ const Net = {
     if (!this.started || this.lobby || this.going) return; const r = Cloud.online; if (!r) return; this.going = true; this.rate = 10; this.state = 'wait'; this.ui(); const slow = setTimeout(() => { this.slowly = true; this.ui(); }, 12000);
     try { this.lobby = await r; } catch (e) { this.lobby = null; } clearTimeout(slow); this.slowly = false; if (!this.lobby) { this.shut = true; return this.off(); } this.begin();
   },
-  get why() { return !Cloud.live ? 'Open the game from its claude.ai link while signed in.' : Cloud.user ? "Online play isn't switched on for this copy of the game yet." : 'Log in to play online and add friends.'; },
+  get why() { return Cloud.down ? "The log-in service can't be reached. Reload the page to try again." : !Cloud.live ? 'Open the game from its claude.ai link while signed in.' : Cloud.user ? "Online play isn't switched on for this copy of the game yet." : 'Log in to play online and add friends.'; },
   begin() {
     this.state = 'wait'; this.lobby.onConnection(c => { this.state = c ? 'on' : 'wait'; this.ui(); }, () => this.off()); this.tell(); this.ui();
     document.addEventListener('visibilitychange', () => { this.hidden = document.hidden; this.tell(); if (this.on) this.send(); }); this.hidden = document.hidden;
@@ -102,7 +102,7 @@ const Net = {
 
   /* ----- every frame ----- */
   tick(dt) {
-    this.now += dt; if (!this.lobby || this.state === 'off') return; if ((this.slow = (this.slow || 0) - dt) < 0) { this.slow = .4; for (const p of this.others()) Chat.hear(p, 0); if (this.queue && !this.on && this.state === 'on') this.look(); this.merge(); Party.tick(); this.tell(); this.ui(); }
+    this.now += dt; if (!this.lobby || this.state === 'off') { if ((this.slow = (this.slow || 0) - dt) < 0) { this.slow = .5; this.ui(); } return; } if ((this.slow = (this.slow || 0) - dt) < 0) { this.slow = .4; for (const p of this.others()) Chat.hear(p, 0); if (this.queue && !this.on && this.state === 'on') this.look(); this.merge(); Party.tick(); this.tell(); this.ui(); }
     if (!this.room) return; const P = this.room.peers(), others = P.filter(p => !p.sameTab && p.kind === 'viewer' && p.presence && p.presence.v === PROTO);
     for (const p of others) { const s = this.seen[p.peer] ||= { i: -1, t: this.now }; if (s.i !== p.presence.i) { s.i = p.presence.i; s.t = this.now; s.p = p.presence; Chat.hear(p, 1); this.hear(p); } }
     this.live = others.filter(p => !p.presence.z && this.now - this.seen[p.peer].t < 4); const H = others.filter(p => p.presence.h && Number.isInteger(p.presence.h.ep) && p.presence.b).sort((a, b) => b.presence.h.ep - a.presence.h.ep || (a.peer < b.peer ? -1 : 1))[0];
