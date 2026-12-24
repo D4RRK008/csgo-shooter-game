@@ -35,13 +35,13 @@ const Nades = {
 
   /* ----- hands: the grip, the open hand after the release, and the left hand that pulls the pin ----- */
   view(id, c, glove) {
-    const { pad, wrist } = Hands, S = Hands.R, r = this.RAD[id], d = tone(c, .8), tp = glove ? tone(c, .86) : Hands.blush(c, .13), R = [], L = [], O = [], F = (T, P, n, q = S, root) => T.push(...Hands.finger(P, q, c, tp, glove ? null : n, root)), out = {}, x = r + .0062 + S, f = r + .0175;
+    const { pad, wrist } = Hands, S = Hands.R, r = this.RAD[id], d = Flesh.trim(c), tp = glove ? tone(c, .86) : Hands.blush(c, .13), R = [], L = [], O = [], F = (T, P, n, q = S, root) => T.push(...Hands.finger(P, q, c, tp, glove ? null : n, root)), out = {}, x = r + .0062 + S, f = r + .0175;
     for (let i = 0; i < 4; i++) { const y = -.036 + i * .0225, s = [.98, 1.02, 1, .92][i]; F(R, [[x - .006, y, .06], [x, y, .03], [x, y, -.03], [x - .005, y, -f + .006], [x - .026, y, -f], [-.008, y, -f], [-.028, y, -f + .003]], [0, 0, -1]); F(O, [[x - .006, y, .06], [x + .003, y * 1.06, .036], [x + .012, y * 1.16, .036 - .036 * s], [x + .014, y * 1.24, .036 - .076 * s]], [1, 0, 0]); if (glove) for (const T of [R, O]) T.push(pad(x + .003, x + .0125, y - .0085, y + .0085, .028, .05, d)); }
     const t = r + .018; F(R, [[-.014, .003, .071], [-.044, .008, .064], [-t, .02, .03], [-t + .001, .03, -.002]], [-1, 0, 0], .0112, .5); F(O, [[-.014, .003, .071], [-.044, .014, .06], [-.068, .034, .04], [-.084, .05, .022]], [-1, 0, 0], .0112, .5);
     out.r = FP.join([.016, -.03, .071], [-.16, -.62, .77], .004); for (const T of [R, O]) { T.push(pad(-.034, .068, -.054, .044, r + .0125, r + .043, c), Hands.flesh([[.044, .022, r + .024], [.03, -.004, r + .031], [.018, -.032, r + .034], [.012, -.056, r + .042]], [.016, .0235, .0285, .029], c), Hands.flesh([[.012, -.03, r + .03], [-.008, -.012, r + .0265], [-.026, .004, r + .0175]], [.024, .021, .013], c)); if (glove) T.push(pad(-.012, .05, -.03, .024, r + .034, r + .0415, d)); T.push(...wrist([.016, -.012, .068], out.r, c, d, glove)); } Hands.box(out, 'r', R);
     F(L, [[-.07, .004, .036], [-.05, .022, .014], [-.02, .015, .001], [-.004, .0055, 0]], [0, 1, 0], .0095); F(L, [[-.064, -.034, .046], [-.04, -.028, .03], [-.016, -.013, .01], [-.003, -.0085, .002]], [0, 0, 1], .0108, .5); for (let i = 0; i < 3; i++) { const y = -.018 - i * .02; F(L, [[-.08, y, .02], [-.066, y, -.006], [-.044, y, -.008], [-.036, y, .012], [-.05, y, .026]], [0, 0, -1]); } // finger and thumb meet at 0, 0, 0
     L.push(pad(-.106, -.062, -.074, .012, .012, .06, c)); out.l = FP.join([-.088, -.062, .044], [-.5, -.62, .5], .004); Hands.box(out, 'l', L); L.push(...wrist([-.084, -.036, .038], out.l, c, d, glove));
-    for (const [n, T] of [['R', R], ['L', L], ['O', O]]) out[n] = [Object.assign(Clay.done(T, .78, .035), { name: 'done' })]; return out;
+    for (const [n, T] of [['R', R], ['L', L], ['O', O]]) out[n] = Hands.melt(T, id + n + 'v', c, glove); return out;
   },
 
   /* ----- the throw ----- */

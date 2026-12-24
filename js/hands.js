@@ -20,7 +20,7 @@ const Hands = {
     const { V, tube } = Clay, A = V(...w.at), D = V(...w.to).sub(A).normalize(), B = V(...from), e = A.clone().addScaledVector(D, .085), m = B.clone().lerp(A, .55), L = [tube([B, m, A, e], [.027, .0312, .031, .0315], c, { n: 14, wide: 1.06 })]; if (glove) L.push(tube([A.clone().addScaledVector(D, .022), A.clone().addScaledVector(D, .04)], .0345, d, { n: 12 })); return L;
   },
   view(id, c, glove) {
-    const R = [], L = [], out = {}, S = this.R, d = tone(c, .8), tp = glove ? tone(c, .86) : this.blush(c, .13), gun = FP.fore[id], W = FP.wrist[id], pist = id === 'p9' || id === 'mag44', nail = v => glove ? null : v, F = (T, P, n, r = S, root) => T.push(...this.finger(P, r, c, tp, nail(n), root));
+    const R = [], L = [], out = {}, S = this.R, d = Flesh.trim(c), tp = glove ? tone(c, .86) : this.blush(c, .13), gun = FP.fore[id], W = FP.wrist[id], pist = id === 'p9' || id === 'mag44', nail = v => glove ? null : v, F = (T, P, n, r = S, root) => T.push(...this.finger(P, r, c, tp, nail(n), root));
     if (gun || pist) {
       const f0 = id === 'p9' ? [-.022, .2] : id === 'breach' ? [-.006, .3] : [-.004, .27], B = id === 'p9' ? .05 : id === 'breach' ? .092 : .062, w = .023, o = w + S + .0005, k = B + (id === 'breach' ? .036 : .03);
       for (let i = 0; i < 3; i++) { const y = -.048 - i * .0235, f = f0[0] + (-.03 - y) * f0[1] - .004 - S, e = Math.min(B - y * .24, .1); F(R, [[o - .002, y, e + .008], [o + .001, y, (e + f) / 2], [o, y, f + .003], [o * .4, y, f - .001], [-o * .55, y, f], [-o, y - .001, f + .006], [-o, y - .002, f + .03]], [-1, 0, 0]); if (glove) R.push(this.pad(o + .004, o + .0125, y - .008, y + .008, f + .004, f + .022, d)); }
@@ -37,7 +37,7 @@ const Hands = {
     } else for (const s of [-1, 1]) { // the bomb, one hand on each end
       const T = s > 0 ? R : L, n = s > 0 ? 'r' : 'l'; for (let i = 0; i < 4; i++) { const z = -.04 + i * .0245; F(T, [[s * .1, -.0135, z], [s * .15, -.0135, z], [s * .178, -.01, z], [s * .1855, .012, z], [s * .1855, .05, z], [s * .1845, .082, z]], [s, 0, 0]); } T.push(this.pad(...(s > 0 ? [.11, .194] : [-.194, -.11]), -.032, -.006, -.046, .05, c)); F(T, [[s * .17, -.012, .046], [s * .18, .008, .064], [s * .168, .036, .069], [s * .15, .056, .068]], [0, 0, 1], .0108, .4);
       out[n] = FP.join([s * .183, .02, .02], [s * .4, -.5, .5], W[s > 0 ? 0 : 1]); this.box(out, n, T); T.push(...this.wrist([s * .172, -.012, .02], out[n], c, d, glove)); }
-    for (const [n, T] of [['r', R], ['l', L]]) out[n.toUpperCase()] = T.length ? [Object.assign(Clay.done(T, .78, .035), { name: 'done' })] : []; return out;
+    for (const [n, T] of [['r', R], ['l', L]]) out[n.toUpperCase()] = T.length ? this.melt(T, id + n, c, glove) : []; return out;
   },
   box(out, n, T) { const b = new THREE.Box3(); for (const g of T) { g.computeBoundingBox(); b.union(g.boundingBox); } out['c' + n] = [(b.min.x + b.max.x) / 2, b.min.y + .02, (b.min.z + b.max.z) / 2]; }, // middle of the hand, without the wrist
   arm(a, k) { // forearm and lower sleeve of the modelled character, straightened, wrist at -.63 as in firstArm
