@@ -8,7 +8,6 @@ else { float j = (vn(vec3(vP.z * 26., vP.y * 150., vP.x * 150.)) - .5) * .03; ve
 float z = vP.z + j, belly = smoothstep(.014, .006, vP.y + j * .5 - smoothstep(.1, .3, vP.z) * -.07); c = mix(pk, cr, belly); c = mix(c, pu, max(smoothstep(.112, .12, z), smoothstep(-.342, -.35, z)));
 float st = vn(vec3(vP.z * 70. - vP.y * 40., vP.y * 520., vP.x * 520.)), cl = vn(vec3(vP.z * 34., vP.y * 120., vP.x * 120.)); c *= .74 + .3 * st + .2 * cl; }`);
 const Softie = {
-  sw: [0, 0, 0, 0],
   geo() { // the fur that stands off the gun. Locks lie towards the stock, or over the edge of the next piece
     if (this.G) return this.G; const { V, lock, done, tube, paint } = Clay, L = [], P = '#f48fb8', U = '#7a5bd6', C = '#fff1e2'; let n = 0; const sd = i => { const s = Math.sin(i * 57.3 + 4) * 43758.5; return s - Math.floor(s); };
     const tuft = (x, y, z, ox, oy, l, w, c) => { const o = V(ox, oy, 0).normalize(), k = Math.abs(l) * (.85 + sd(n) * .35), d = Math.sign(l), dr = (sd(n + 9) - .62) * .016; L.push(lock([V(x, y, z).addScaledVector(o, -.003), V(x, y + dr * .4, z + d * k * .5).addScaledVector(o, .0065), V(x, y + dr, z + d * k).addScaledVector(o, .0035)], w, near(c, n++, .1), { seg: 3, thick: .42, up: o })); };
@@ -22,10 +21,7 @@ const Softie = {
     for (const s of [-1, 1]) { I.push(ball(.0088, C).scale(.4, .8, 1).translate(s * .0118, -.0485, 0)); for (let i = 0; i < 4; i++) { const u = i - 1.5; I.push(ball(.0037, C).scale(.6, 1.1, 1).translate(s * .0105, -.0365 + Math.abs(u) * -.0022, u * .0068)); } }
     this.C = done(I, .8, .01); return this.G;
   },
-  rig(g) { const f = new THREE.Mesh(this.geo(), SKINMAT), h = new THREE.Group(), c = new THREE.Mesh(this.C, SKINMAT); for (const m of [f, c]) { m.castShadow = true; m.userData.shared = true; } h.position.set(-.046, .004, -.3); h.scale.setScalar(1.4); h.add(c); g.add(f, h); g.userData.softie = h; },
-  tick(dt) { const g = Game.vmGun, H = g && g.userData.softie; if (!H || Game.state !== 'play') return; // your own charm swings as you move and shoot
-    const d = new THREE.Vector3(0, -1, 0).applyQuaternion(Game.vm.quaternion.clone().invert()), tx = clamp(Math.atan2(-d.z, -d.y), -1.2, 1.2), tz = clamp(Math.atan2(d.x, -d.y), -1.2, .12) - (Game.swx || 0) * 9, s = this.sw, n = Math.min(4, Math.ceil(dt / .012)), h = Math.min(dt, .05) / n;
-    for (let i = 0; i < n; i++) { s[1] += (-(s[0] - tx) * 110 - s[1] * 5 + (Game.kick || 0) * 12) * h; s[0] = clamp(s[0] + s[1] * h, -1.4, 1.4); s[3] += (-(s[2] - tz) * 110 - s[3] * 6) * h; s[2] = clamp(s[2] + s[3] * h, -1.4, .15); } H.rotation.set(s[0], 0, s[2]); },
+  rig(g) { const f = new THREE.Mesh(this.geo(), SKINMAT), h = new THREE.Group(), c = new THREE.Mesh(this.C, SKINMAT); for (const m of [f, c]) { m.castShadow = true; m.userData.shared = true; } h.position.set(-.056, .07, -.01); h.scale.setScalar(1.15); h.add(c); g.add(f, h); g.userData.softie = h; },
 };
 { const ring = (z, y, r, w, c, x = 0, sy = 1, b = .001) => oP(w, Array.from({ length: 12 }, (_, i) => [z + Math.cos(i / 12 * TAU) * r, y + Math.sin(i / 12 * TAU) * r * sy]), c, x, b);
   const paw = (z, y, k, w, c, x = 0) => [oP(w, [[0, .011], [.007, .008], [.013, -.001], [.0135, -.008], [.008, -.0115], [0, -.0095], [-.008, -.0115], [-.0135, -.008], [-.013, -.001], [-.007, .008]].map(([a, b]) => [z + a * k, y + b * k]), c, x, .001), ...[[-.0165, .009], [-.0062, .0185], [.0062, .0185], [.0165, .009]].map(([a, b]) => ring(z + a * k, y + b * k, .0046 * k, w, c, x, 1.35))];
@@ -37,7 +33,7 @@ const Softie = {
   const ex = (P, d, c) => tint(new THREE.ExtrudeGeometry(new THREE.Shape(P.map(p => new THREE.Vector2(...p))), { depth: d, bevelEnabled: true, bevelSize: .0004, bevelThickness: .0004, bevelSegments: 1 }).translate(0, 0, -d / 2), c), Y = .1195, el = (x, y, a, b, t = 0) => row(10, i => { const q = i / 10 * TAU, c = Math.cos(q) * a, s = Math.sin(q) * b; return [x + c * Math.cos(t) - s * Math.sin(t), y + c * Math.sin(t) + s * Math.cos(t)]; });
   /* sight: look through the pad of a paw at a small bone */
   Irons.S.softie = { y: Y, z: .056, c: '#ff5fa8', dot: [[-.0011, .0004], [-.0017, .0011], [-.0024, .0008], [-.0022, 0], [-.0024, -.0008], [-.0017, -.0011], [-.0011, -.0004], [.0011, -.0004], [.0017, -.0011], [.0024, -.0008], [.0022, 0], [.0024, .0008], [.0017, .0011], [.0011, .0004]], make: () => [ex([[-.006, .08], [.006, .08], [.004, Y - .0125], [-.004, Y - .0125]], .008, '#7a5bd6'), tint(new THREE.TorusGeometry(.0138, .0023, 6, 20).scale(1.08, .95, 1).translate(0, Y, 0), '#7a5bd6'), ...[[-.0172, .0128, .5], [-.0062, .0203, .14], [.0062, .0203, -.14], [.0172, .0128, -.5]].map(([x, y, t]) => ex(el(x, Y + y, .0035, .0048, t), .004, '#ffb3d1'))] };
-  FX.softie.rig = g => { Softie.rig(g); Irons.rig(g, 'softie'); }; const tick = Fx.tick; Fx.tick = function (dt) { tick.call(this, dt); Softie.tick(dt); };
+  FX.softie.rig = g => { Softie.rig(g); Irons.rig(g, 'softie'); };
 }
 PRIZES.splice(PRIZES.findIndex(p => p.id === 'taffy') + 1, 0, { id: 'softie', n: 'Big Softie', r: 'Legendary', o: 1.5, k: 'gun', d: 'Shaggy pink and purple Hog LMG with a bikini-fabric ammo bag, a swinging paw charm and a paw sight' });
 for (const id of ['volt', 'wcard', 'erupt']) PRIZES.find(p => p.id === id).o -= .5; // odds still add up to 100

@@ -1,7 +1,7 @@
 /* Weapons menu: every weapon by type, the skins you own for it, and which one you hold in the lobby. */
 const RACK = [[['Sidearms', ['p9', 'mag44']], ['Melee', ['shiv']]], [['SMGs', ['wasp']], ['Shotguns', ['breach']]], [['Rifles', ['ak', 'kite']]], [['Sniper rifles', ['long']], ['Machine guns', ['hog']]]];
 const heldGun = c => { const g = c && c.guns || {}; return SKINNABLE.includes(g.hold) ? g.hold : g.ak ? 'ak' : LONGGUNS.find(i => g[i]) || 'ak'; }; // kept with the gun skins, so it stays when you change character
-const handGun = (a, c) => { const id = heldGun(c), m = gunMesh(id, c.gun, (c.guns || {})[id]); m.scale.setScalar(HS); a.hand.add(m); a.gunId = id; return m; };
+const handGun = (a, c) => { const id = heldGun(c), m = gunMesh(id, c.gun, (c.guns || {})[id], true); m.scale.setScalar(HS); a.hand.add(m); a.gunId = id; return m; };
 const Armory = {
   gun: null, sel: null, pics: {}, yaw: 0,
   skins(id) { const own = Mine.list().filter(i => i.kind === 'gun' && i.gun === id); return [{ key: '', name: 'Default', r: '', data: null, own: 1 }, ...own.map(i => ({ key: i.key, name: i.name, r: i.prize ? i.prize.r : 'Saved skin', data: i.data, own: 1 })), ...PRIZES.filter(p => p.k === 'gun' && FX[p.id].gun === id && !own.some(i => i.key === '@p' + p.id)).map(p => ({ key: '@p' + p.id, name: p.n, r: p.r, data: { c: {}, p: null, fx: p.id }, own: 0 }))]; },
