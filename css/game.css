@@ -326,3 +326,6 @@ body.touch #kbadge{bottom:calc(max(10px,env(safe-area-inset-bottom)) + 88px);wid
 .hudedit #touch button[data-hi]{display:grid!important}.hudedit #touch #t-buy{display:flex!important}.hudedit #cards{display:flex!important}.hudedit #kbadge,.hudedit #stick,.hudedit #radar,.hudedit #cash{display:block!important}.hudedit #vit,.hudedit #top{display:flex!important}.hudedit #feed{display:grid!important}.hudedit [data-off]{opacity:.28!important;outline-style:dotted!important}
 .hudedit .kb,.hudedit .kb *{animation:none!important}.hudedit .kb .ring{display:none}.hudedit #radar{background:rgba(38,16,13,.8)}.hudgrab #hedbar{opacity:.12;pointer-events:none}.hudedit #chat{display:none}
 .hudedit #touch{pointer-events:none}
+#dock .seg button[data-k=mode]{white-space:normal;line-height:1.1;min-width:min-content}
+@media(max-width:940px){#dock .seg button[data-k=mode]{flex:1 1 auto;padding:3px 2px;font-size:13.5px}}
+@media(max-width:400px){#dock .seg button[data-k=mode]{font-size:13px;padding:3px 2px}}

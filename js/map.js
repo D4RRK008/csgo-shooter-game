@@ -1,5 +1,5 @@
 /* The Depot: a 1 m height grid drives collision, bullets, sight lines and pathfinding. */
-const MW = 88, MH = 72, HT = new Float32Array(MW * MH), OV = new Float32Array(MW * MH), MT = new Uint8Array(MW * MH);
+let MW = 88, MH = 72, HT = new Float32Array(MW * MH), OV = new Float32Array(MW * MH), MT = new Uint8Array(MW * MH);
 const STEP = .56, OVT = 5; // tallest step a body walks up; top of every overhead beam
 const SITES = { A: { x0: 66, z0: 9, x1: 78, z1: 19, x: 72, z: 14 }, B: { x0: 7, z0: 10, x1: 18, z1: 20, x: 12.5, z: 15 } };
 const SPAWN = { atk: { x: 44, z: 65 }, def: { x: 44, z: 8 } };
@@ -39,7 +39,10 @@ const cellI = (x, z) => x < 0 || z < 0 || x >= MW || z >= MH ? -1 : Math.floor(x
 /* A map with rooms above rooms also has, for each cell, solid pieces that sit above HT: SPAN[i] = [[bottom, top, material], ...].
    RAIL[i] lists thin railings [x0, z0, x1, z1, bottom, top] that stop people but not bullets. Both are null on one-storey maps. */
 let SPAN = null, RAIL = null, NAV2 = null;
-const groundAt = (x, z, y) => { const i = cellI(x, z); if (i < 0) return 9; let h = HT[i]; if (SPAN && y !== undefined && SPAN[i]) for (const s of SPAN[i]) if (s[0] < y && s[1] > h) h = s[1]; return h; };
+/* The battle royale island is bigger and smoother: TERR(x, z) is the height of its ground, and BOXC[i] lists the solid boxes
+   [x0, z0, x1, z1, bottom, top, material] that reach into cell i. Both are null everywhere else. */
+let TERR = null, BOXC = null;
+const groundAt = (x, z, y) => { const i = cellI(x, z); if (i < 0) return TERR ? -3 : 9; if (TERR) { let h = TERR(x, z); if (y !== undefined && BOXC[i]) for (const s of BOXC[i]) if (s[4] < y && s[5] > h && x > s[0] && x < s[2] && z > s[1] && z < s[3]) h = s[5]; return h; } let h = HT[i]; if (SPAN && y !== undefined && SPAN[i]) for (const s of SPAN[i]) if (s[0] < y && s[1] > h) h = s[1]; return h; };
 
 /* Ray against the grid. Writes to RH and returns the distance (max if nothing hit). */
 const RH = { t: 0, nx: 0, ny: 0, nz: 0, m: 0 };
@@ -51,6 +54,18 @@ function rayWorld(ox, oy, oz, dx, dy, dz, max) {
   while (t < max) {
     if (cx < 0 || cz < 0 || cx >= MW || cz >= MH) break;
     const i = cx + cz * MW, h = HT[i], tn = Math.min(tx, tz, max), y0 = oy + dy * t, y1 = oy + dy * tn;
+    if (TERR) {
+      let b = 1e9, n = 0, m = 0; const L = BOXC[i]; if (L) for (const s of L) { // nearest box face inside this cell
+        if (y0 < s[4] && y1 < s[4] || y0 > s[5] && y1 > s[5]) continue; let a = -1e9, e = 1e9, k = 0, q;
+        if (dx) { let p = (s[0] - ox) / dx, r = (s[2] - ox) / dx; if (p > r) { q = p; p = r; r = q; } if (p > a) { a = p; k = 1; } if (r < e) e = r; } else if (ox < s[0] || ox > s[2]) continue;
+        if (dz) { let p = (s[1] - oz) / dz, r = (s[3] - oz) / dz; if (p > r) { q = p; p = r; r = q; } if (p > a) { a = p; k = 2; } if (r < e) e = r; } else if (oz < s[1] || oz > s[3]) continue;
+        if (dy) { let p = (s[4] - oy) / dy, r = (s[5] - oy) / dy; if (p > r) { q = p; p = r; r = q; } if (p > a) { a = p; k = 3; } if (r < e) e = r; } else if (oy < s[4] || oy > s[5]) continue;
+        if (a <= e && a >= 0 && a < b && a <= tn + 1e-6) { b = a; n = k; m = s[6]; }
+      }
+      const g0 = y0 - TERR(ox + dx * t, oz + dz * t), g1 = y1 - TERR(ox + dx * tn, oz + dz * tn); let g = 1e9; if (g0 < -.02) g = t; else if (g1 < 0) g = t + (tn - t) * g0 / (g0 - g1);
+      if (b < 1e8 && b <= g) { hit(b, n === 1 ? -sx : 0, n === 3 ? (dy > 0 ? -1 : 1) : 0, n === 2 ? -sz : 0, i); RH.m = m; return b; } if (g < 1e8 && g <= max) return hit(g, 0, 1, 0, i);
+      if (tx < tz) { t = tx; tx += ix; cx += sx; } else { t = tz; tz += iz; cz += sz; } continue;
+    }
     if (y0 < h - 1e-4 && (nx || nz)) return hit(t, nx, 0, nz, i);
     if (SPAN && SPAN[i] && spans(SPAN[i], y0, y1, t, i)) return RH.t;
     if (y1 < h && dy < 0) return hit(Math.max(0, (h - oy) / dy), 0, 1, 0, i);
@@ -62,7 +77,7 @@ function rayWorld(ox, oy, oz, dx, dy, dz, max) {
 function clearLine(ax, ay, az, bx, by, bz) { let dx = bx - ax, dy = by - ay, dz = bz - az; const l = Math.hypot(dx, dy, dz) || 1; return rayWorld(ax, ay, az, dx / l, dy / l, dz / l, l) >= l - .01; }
 
 /* ---------- navigation ---------- */
-const NAVC = new Float32Array(MW * MH); // 0 blocked, otherwise cost
+let NAVC = new Float32Array(MW * MH); // 0 blocked, otherwise cost
 (function () {
   const ok = i => HT[i] <= 1.01;
   for (let z = 1; z < MH - 1; z++) for (let x = 1; x < MW - 1; x++) { const i = x + z * MW; if (!ok(i)) continue; let n = 0; for (let a = -1; a < 2; a++) for (let b = -1; b < 2; b++) if (!ok(i + a + b * MW)) n++; NAVC[i] = 1 + n * .35; }

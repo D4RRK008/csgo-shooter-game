@@ -3,7 +3,7 @@
 const HudEdit = {
   // [name, may it be hidden, which point is kept: c middle, r top right, l top left]
   ITEMS: {
-    stick: ['Move stick', 0], 't-fire': ['Fire', 0], 't-fire2': ['Left fire', 1], 't-scope': ['Aim', 1], 't-jump': ['Jump', 1], 't-crouch': ['Crouch', 1], 't-leanl': ['Lean left', 1], 't-leanr': ['Lean right', 1], 't-reload': ['Reload and inspect', 1], 't-knife': ['Knife', 1], 't-nade': ['Grenade', 1], 't-spray': ['Spray', 1],
+    stick: ['Move stick', 0], 't-fire': ['Fire', 0], 't-fire2': ['Left fire', 1], 't-scope': ['Aim', 1], 't-jump': ['Jump', 1], 't-crouch': ['Crouch', 1], 't-leanl': ['Lean left', 1], 't-leanr': ['Lean right', 1], 't-reload': ['Reload and inspect', 1], 't-knife': ['Knife', 1], 't-nade': ['Grenade', 1], 't-spray': ['Spray', 1], 't-heal': ['Heal', 1], 't-sprint': ['Tactical sprint', 1],
     't-use': ['Plant, defuse and pick up', 0], 't-buy': ['Buy', 1], 't-pause': ['Settings', 0], 't-board': ['Scoreboard', 1], 't-chat': ['Chat', 1], cards: ['Weapons', 1], radar: ['Map', 1], vit: ['Health and armour', 1], cash: ['Money', 1, 'l'], top: ['Score and time', 1], feed: ['Kill feed', 1, 'r'], kbadge: ['Kill badge', 1],
   },
   on: false, lay: { l: {}, p: {} }, sel: null, drag: null,
