@@ -47,3 +47,27 @@ const Pad = {
     this.put('cards', cards, () => { $('cards').innerHTML = [1, 2].map(s => { const w = m.w[s]; if (!w) return ''; const on = m.cur === w.id; return `<button data-w="${s}" class="${on ? 'on' : ''} ${on && w.mag <= G[w.id].mag * .25 ? 'low' : ''}" aria-label="${G[w.id].n}">${this.shape(w.id)}<span>${on && m.reload ? 'Reloading' : `<b>${w.mag}</b> / ${w.res}`}</span></button>`; }).join('') + (cards.endsWith('B') ? '<em>You have the bomb</em>' : ''); });
   },
 };
+/* Buttons that answer every finger. Phones only turn a touch into a click when it is the only one on the screen, so with a thumb on
+   the stick a second finger could not press anything that waits for a click. Here each finger is followed by itself. */
+const Taps = {
+  now: '#t-scope,#t-crouch,#t-leanl,#t-leanr,#t-reload,#t-knife,#t-nade,#t-spray,#cards button', // these act the moment they are touched; the rest when the finger lifts
+  held: '#t-fire,#t-fire2,#t-jump,#t-use', // already follow the finger themselves
+  f: new Map(), ghosts: [],
+  press(el) { if (/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName) && !/^(checkbox|radio|button|submit)$/.test(el.type)) el.focus(); else el.click(); },
+  init() {
+    const cap = { capture: true };
+    addEventListener('pointerdown', e => {
+      if (e.pointerType !== 'touch') return; if (e.isPrimary) this.f.clear(); /* the first finger: nothing else can still be down */ const t = { x: e.clientX, y: e.clientY, el: null, done: false, many: this.f.size > 0 }; for (const o of this.f.values()) o.many = true; this.f.set(e.pointerId, t); if (HudEdit.on || Game.state !== 'play') return;
+      const el = e.target.closest && e.target.closest('button,a[href],label,input,select,textarea,[role=button]'); if (!el || el.disabled || el.matches(this.held)) return; t.el = el; if (el.matches(this.now)) { t.done = true; this.press(el); }
+    }, cap);
+    addEventListener('pointercancel', e => this.f.delete(e.pointerId), cap);
+    addEventListener('pointerup', e => {
+      const t = this.f.get(e.pointerId); if (!t) return; this.f.delete(e.pointerId); if (!t.el || HudEdit.on) return; const go = !t.done && t.many && Math.hypot(e.clientX - t.x, e.clientY - t.y) < 24 && t.el.isConnected && !t.el.disabled;
+      if (t.done || go) this.ghosts.push({ x: e.clientX, y: e.clientY, t: e.timeStamp }); if (go) this.press(t.el);
+    }, cap);
+    addEventListener('click', e => { // the phone may still send its own click for the same touch: that one is dropped
+      if (!e.isTrusted || !e.detail) return; const n = e.timeStamp; /* when it was touched, not when a busy phone got round to it */ this.ghosts = this.ghosts.filter(g => n - g.t < 450); const i = this.ghosts.findIndex(g => Math.hypot(g.x - e.clientX, g.y - e.clientY) < 30); if (i < 0) return; this.ghosts.splice(i, 1); e.stopPropagation(); e.preventDefault();
+    }, cap);
+  },
+};
+{ const was = Pad.init; Pad.init = function () { was.call(this); Taps.init(); }; }
