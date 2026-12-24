@@ -1,6 +1,6 @@
 # Cummand
 
-An 18+ round-based shooter that runs in the browser, with low-poly characters, bomb defusal, deathmatch and battle royale. **It has graphic blood and dismemberment (which can be turned down in Settings) and is for adults only.**
+An 18+ round-based shooter that runs in the browser, with low-poly characters, bomb defusal and deathmatch. **It has graphic blood and dismemberment (which can be turned down in Settings) and is for adults only.**
 
 ## Run it
 
@@ -15,7 +15,6 @@ Then go to http://localhost:8000. The first load needs an internet connection, b
 ## What's in it
 
 - Bomb defusal and deathmatch against bots, from easy to brutal
-- Battle royale on Blackwater Isle: drop from a plane, find gear, outrun the storm. Solo, duos or trios with 12 to 30 players offline and 18 online
 - Nine weapons with aim down sights, reload and inspect animations
 - Item packs with characters, weapon skins, banners and sprays. Packs cost Scrap, which is earned by playing and can't be bought
 - A Weapons menu, a Locker and a player profile
