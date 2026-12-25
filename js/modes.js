@@ -92,7 +92,7 @@ const Modes = {
   },
 
   /* ----- in the world ----- */
-  col(q) { return q === 0 || q === 1 ? SIDE[Game.sq[q]].c : '#f5ecdc'; },
+  col(q) { return q === 0 || q === 1 ? (q ? Ledger.THEM : Ledger.US) : '#f5ecdc'; },
   build() {
     const r = this.root = new THREE.Group(), S = this.S; this.zones = S.P.slice(0, this.k === 'dom' ? 3 : undefined).map(p => { const g = new THREE.Group(), M = o => new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, fog: false, ...o }), a = new THREE.Mesh(new THREE.RingGeometry(p[3] - .16, p[3], 48), M({ opacity: .9 })), b = new THREE.Mesh(new THREE.CircleGeometry(p[3] - .16, 48), M({ opacity: .13 })), c = new THREE.Mesh(new THREE.CylinderGeometry(p[3], p[3], .9, 48, 1, true), M({ opacity: .16 })); a.rotation.x = b.rotation.x = -Math.PI / 2; a.position.y = .05; b.position.y = .04; c.position.y = .5; g.add(a, b, c); g.position.set(p[0], p[2], p[1]); g.m = [a, b, c].map(o => o.material); r.add(g); return g; });
     if (this.k === 'kc') { this.pool = Array.from({ length: 10 }, () => { const g = new THREE.Group(), s = new THREE.Shape(); s.absarc(0, .09, .11, 0, Math.PI); s.absarc(0, -.09, .11, Math.PI, TAU); s.closePath(); const h = new THREE.Path(); h.absarc(0, .13, .022, 0, TAU); s.holes.push(h); const geo = new THREE.ExtrudeGeometry(s, { depth: .02, bevelEnabled: true, bevelSize: .008, bevelThickness: .008, bevelSegments: 1, curveSegments: 10 }), m = new THREE.MeshBasicMaterial({ fog: false }), m2 = new THREE.MeshBasicMaterial({ fog: false }), a = new THREE.Mesh(geo, m), b = new THREE.Mesh(geo, m2); a.position.set(-.05, 0, .03); a.rotation.z = .22; b.position.set(.06, -.03, -.03); b.rotation.z = -.2; g.add(a, b); g.m = [m, m2]; g.visible = false; r.add(g); return g; }); }
@@ -108,7 +108,7 @@ const Modes = {
     if (!this.live || !this.S) { if (this.ob) { this.ob = ''; this.box.textContent = ''; this.marks.textContent = ''; } return; } const S = this.S, m = Game.me, cut = v => Math.round(v * 20) * 5; let h = '';
     if (S.k === 'dom') { h = S.flags.map((f, i) => `<i class="${f.clash ? 'hot' : ''}" style="--c:${this.col(f.own)};--p:${cut(f.p)}%;--d:${this.col(f.by)}">${'ABC'[i]}</i>`).join(''); const i = S.P.slice(0, 3).findIndex(p => this.inside(m, p)); if (i >= 0) { const f = S.flags[i]; h += `<b>${f.clash ? 'Contested' : f.own === 0 && f.p <= 0 ? `Holding ${'ABC'[i]}` : f.own === 1 ? `Clearing ${'ABC'[i]}` : `Capturing ${'ABC'[i]}`}</b>`; } }
     else if (S.k === 'hp') h = `<b style="--c:${this.col(S.hold)}" class="${S.hold === 2 ? 'hot' : ''}">${S.hold === 2 ? 'Contested' : S.hold === 0 ? 'Your team holds it' : S.hold === 1 ? 'Enemy holds it' : 'Zone is empty'}</b><b>Moves in ${Math.max(0, Math.ceil(S.t))}</b>`;
-    else if (S.k === 'gun') { const s = this.step(m), n = LADDER[s + 1]; h = `<b>${s + 1} of ${LADDER.length}: ${G[LADDER[s]].n}${n ? `, ${2 - (m.gs || 0) % 2} to go` : ', last one'}</b>`; } else h = `<b>First to ${this.cfg.lim}</b>`;
+    else if (S.k === 'gun') { const s = this.step(m), n = LADDER[s + 1]; h = `<b>${s + 1} of ${LADDER.length}: ${G[LADDER[s]].n}${n ? `, ${2 - (m.gs || 0) % 2} to go` : ', last one'}</b>`; } else h = `<b>${Ledger.word()}, first to ${this.cfg.lim}</b>`;
     if (h !== this.ob) { this.ob = h; this.box.innerHTML = h; } this.pins();
   },
   pins() { // flags and the hardpoint, shown through walls and held at the edge of the screen

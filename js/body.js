@@ -108,7 +108,11 @@ const GRIPS = { // where each weapon sits in the hands: [x, y, z] from the middl
   gun: { p: [.115, .05, -.25], blade: .5 }, pistol: { p: [.02, .02, -.42], blade: .1 }, knife: { p: [.17, -.13, -.33], blade: .35 }, nade: { p: [.2, .0, -.25], blade: .3 }, bomb: { p: [0, -.22, -.34], blade: 0 }, rest: { p: [.135, -.215, -.235], blade: .12 },
 };
 const holdOf = id => id === 'p9' || id === 'mag44' ? 'pistol' : id === 'shiv' ? 'knife' : id === 'bomb' ? 'bomb' : ['frag', 'flash', 'smoke'].includes(id) ? 'nade' : 'gun';
-function poseAvatar(a, dt, o) { // o: speed, crouch, pitch, armed, air, idle, gun
+const SHOW = { // the lobby pose with the gun held up in one hand, muzzle to the sky, and the other arm hanging
+  aim: new THREE.Quaternion().setFromRotationMatrix((() => { const z = new THREE.Vector3(-.46, -.88, .1).normalize(), y = new THREE.Vector3(-.88, .46, .04), x = new THREE.Vector3().crossVectors(y, z).normalize(); y.crossVectors(z, x); return new THREE.Matrix4().makeBasis(x, y, z); })()),
+  at: new THREE.Vector3(.33, .4, -.29), wrist: new THREE.Vector3(-.33, .035, -.07), palm: new THREE.Quaternion().setFromEuler(new THREE.Euler(.12, .25, -.12)),
+};
+function poseAvatar(a, dt, o) { // o: speed, crouch, pitch, armed, air, idle, gun, show (0 to 1)
   a.phase += dt * (2 + o.speed * 1.75); const P = a.parts, J = a.joints, sw = Math.min(1, o.speed / 5), cr = o.crouch || 0, br = Math.sin(a.phase * .8), pt = clamp(o.pitch || 0, -1.4, 1.4), id = o.gun || a.gunId || 'ak', kind = o.idle && holdOf(id) === 'gun' ? 'rest' : holdOf(id), H = GRIPS[kind], toss = o.armed && kind === 'nade' ? a.toss : null, bl = o.armed ? H.blade + (toss ? toss.turn : 0) : 0, low = o.idle && kind === 'pistol'; // low: a pistol is pointed at the ground in the lobby
   const base = Math.acos(clamp((SK.HIP - .4 * cr - SK.FT) / (SK.TH + SK.SH), -1, 1)) + .02, lift = []; // legs: a stride with a real knee, and the hips follow the planted foot
   [[P.legR, J.shinR, J.footR, 0, 1], [P.legL, J.shinL, J.footL, Math.PI, -1]].forEach(([leg, shin, foot, off, s]) => {
@@ -118,6 +122,7 @@ function poseAvatar(a, dt, o) { // o: speed, crouch, pitch, armed, air, idle, gu
   P.head.rotation.set(clamp(pt, -.8, .8) * .8 + cr * .12 + (kind === 'rest' ? pt * -.5 : 0), bl + (o.idle && !bl ? .1 : 0), kind === 'gun' && o.armed ? -.1 : o.idle ? .06 : 0, 'YXZ');
   if (o.armed) {
     const C = new THREE.Vector3(0, SK.ARM, 0), aim = new THREE.Quaternion().setFromEuler(kind === 'rest' ? new THREE.Euler(-.62, .75, .12, 'YXZ') : new THREE.Euler(low ? -.75 : pt, bl, 0, 'YXZ')), g = new THREE.Vector3(...H.p); if (toss) g.add(new THREE.Vector3(...toss.p)); if (kind === 'rest') g.y += br * .004; else g.applyQuaternion(aim); g.add(C);
+    const sh = o.idle && (kind === 'rest' || kind === 'pistol') ? o.show || 0 : 0; if (sh) { aim.slerp(SHOW.aim, sh); g.lerp(_v3.copy(SHOW.at).setY(SHOW.at.y + br * .005), sh); g.z -= Math.sin(sh * Math.PI) * .07; }
     const grip = kind === 'knife' || kind === 'nade' ? new THREE.Vector3(0, 0, .01) : kind === 'bomb' ? new THREE.Vector3(.16, .03, 0) : new THREE.Vector3(0, -.066 * HS, .031 * HS), qR = aim.clone().multiply(RX), T = grip.applyQuaternion(aim).add(g).sub(new THREE.Vector3(-.026, -.078, 0).applyQuaternion(qR));
     let f = reachTo(P.armR, J.foreR, T, _v4.set(.75, -1, .35)).clone().invert(); J.palmR.quaternion.copy(f).multiply(qR); a.hand.quaternion.copy(f).multiply(aim); const w = new THREE.Vector3(0, -SK.FA, 0).applyQuaternion(f.clone().invert()); // the weapon hangs from the forearm, so it moves with it
     const el = new THREE.Vector3(0, -SK.UA, 0).applyQuaternion(P.armR.quaternion).add(P.armR.position); a.hand.position.copy(g).sub(el).applyQuaternion(f); void w;
@@ -126,7 +131,7 @@ function poseAvatar(a, dt, o) { // o: speed, crouch, pitch, armed, air, idle, gu
     else if (kind === 'pistol') { q.copy(aim).multiply(RX); L.copy(T).add(_v2.set(-.055, -.012, -.012).applyQuaternion(aim)); }
     else if (kind === 'bomb') { q.copy(aim).multiply(RX); L.set(-.16, .03, 0).applyQuaternion(aim).add(g).sub(_v2.set(.026, -.078, 0).applyQuaternion(q)); }
     else { q.setFromEuler(new THREE.Euler(pt * .5 + 1.9, bl, .3, 'YXZ')); L.set(-.1, -.12, -.3); if (toss) L.lerp(_v2.set(-.14, .06, -.42), toss.aim); L.applyQuaternion(aim).add(C); if (toss) L.lerp(_v2.set(-.07, .06, -.02).applyQuaternion(aim).add(g), toss.l); }
-    f = reachTo(P.armL, J.foreL, L, _v4.set(-.7, -1, .2)).clone().invert(); J.palmL.quaternion.copy(f).multiply(q);
+    if (sh) { q.slerp(SHOW.palm, sh); L.lerp(SHOW.wrist, sh); L.x -= Math.sin(sh * Math.PI) * .1; } f = reachTo(P.armL, J.foreL, L, _v4.set(-.7, -1 + sh * .9, .2 + sh * .7)).clone().invert(); J.palmL.quaternion.copy(f).multiply(q);
   } else { const s = Math.sin(a.phase) * sw * .8; for (const [arm, fore, hand, k] of [[P.armR, J.foreR, J.palmR, 1], [P.armL, J.foreL, J.palmL, -1]]) { arm.rotation.set(-k * s + .05, 0, k * (.13 + br * .008)); fore.rotation.set(.22 + sw * .75, 0, k * -.04); hand.rotation.set(0, 0, 0); } }
   if (a.wings) a.wings.forEach((w, i) => { w.rotation.y = (i ? -1 : 1) * (.42 + Math.sin(a.phase * .55) * .13 + sw * .25); w.rotation.x = Math.sin(a.phase * .55 + .6) * .05; });
   if (a.tails) a.tails.forEach((w, i) => { w.rotation.x = -.14 - sw * .75 - Math.sin(a.phase * .9 + i) * (.05 + sw * .1); w.rotation.z = Math.sin(a.phase * .6 + i * 1.7) * .07; });

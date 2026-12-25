@@ -12,10 +12,13 @@ const Lobby = {
     M.forEach((m, i) => { const k = key(m); if (this.bodies.some(b => b.key === k)) return; const c = Party.look(m) || DEFAULTS.male, a = buildAvatar(c); handGun(a, c); a.key = k; a.at = i; a.cfg = c; Game.scene.add(a.root); this.bodies.push(a); }); this.bodies.sort((a, b) => a.at - b.at);
     this.bodies.forEach((b, i) => { b.root.position.set(45 + SPOTS[i][0], 0, 42.5 + SPOTS[i][1]); b.root.rotation.y = Math.PI + SPOTS[i][0] * .16; });
   },
+  st: [], stance(i, dt) { // everyone changes how they stand every so often, not all at the same moment
+    const s = this.st[i] ||= { to: i % 2 ? 0 : 1, k: i % 2 ? 0 : 1, t: rand(9, 14) + i * 2 }; if ((s.t -= dt) < 0) { s.t = rand(9, 15); s.to = 1 - s.to; } s.k = clamp(s.k + Math.sign(s.to - s.k) * Math.min(Math.abs(s.to - s.k), dt / .9), 0, 1); return s.k * s.k * (3 - 2 * s.k);
+  },
   hide() { for (const b of this.bodies) b.root.visible = false; },
   tick(dt) {
-    const on = this.on; if (!on) return this.hide(); this.build(); const at = (i, x, z, y) => { const p = this.plates[i]; if (!p) return; const q = this.scr(new THREE.Vector3(x, y, z)); p.style.transform = `translate(${Math.round(q[0])}px,${Math.round(q[1])}px) translate(-50%,-100%)`; };
-    Game.cam.updateMatrixWorld(); this.bodies.forEach((b, i) => { b.root.visible = true; { poseAvatar(b, dt, { speed: 0, armed: true, pitch: -.3, idle: true }); at(i + 1, b.root.position.x, b.root.position.z, 2.12 * (b.cfg ? b.cfg.height : 1)); } }); at(0, 45, 42.5, 2.16 * UI.cfg.height);
+    const on = this.on; if (!on) return this.hide(); this.build(); const at = (i, x, z, y) => { const p = this.plates[i]; if (!p) return; const q = this.scr(new THREE.Vector3(x, y, z)); p.style.transform = `translate(${Math.round(q[0])}px,${Math.max(36, Math.round(q[1]))}px) translate(-50%,-100%)`; };
+    Game.cam.updateMatrixWorld(); this.bodies.forEach((b, i) => { b.root.visible = true; { poseAvatar(b, dt, { speed: 0, armed: true, pitch: -.3, idle: true, show: this.stance(i + 1, dt) }); at(i + 1, b.root.position.x, b.root.position.z, 2.02 * (b.cfg ? b.cfg.height : 1)); } }); at(0, 45, 42.5, 2.02 * UI.cfg.height);
   },
   scr(v) { const p = v.project(Game.cam); return [(p.x + 1) / 2 * innerWidth, (1 - p.y) / 2 * innerHeight]; },
   draw() {
