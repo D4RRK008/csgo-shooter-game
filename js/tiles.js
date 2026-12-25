@@ -14,7 +14,7 @@ const Tiles = {
       const side = Game.sq[q], L = Game.ents.filter(e => e.q === q); if (q === 0) L.sort((a, b) => (a === Game.me) - (b === Game.me)); /* you stand next to the clock */
       const sig = side + tdm + L.map(e => { const p = this.look(e); return [e.id, e.peer || '', e === Game.me, p.pfp, p.banner].join(); }).join('|'), box = $('p' + q);
       if (this.sig[q] !== sig) { this.sig[q] = sig; box.className = `pl ${side}${tdm ? ' tdm' : ''}`; box.innerHTML = L.map(e => this.one(e, side)).join(''); this.el[q] = [...box.children].map(n => ({ n, d: null })); }
-      L.forEach((e, i) => { const t = this.el[q][i], d = !e.alive, k = tdm ? String(e.k) : '', a = `${e.name}, ${d ? 'dead' : 'alive'}`; if (t.d !== d) { t.d = d; t.n.classList.toggle('dead', d); } if (t.k !== k) { t.k = k; t.n.lastChild.textContent = k; } if (t.a !== a) { t.a = a; t.n.setAttribute('aria-label', a); } });
+      L.forEach((e, i) => { const t = this.el[q][i], d = !e.alive, k = tdm ? String(Modes.tile(e)) : '', a = `${e.name}, ${d ? 'dead' : 'alive'}`; if (t.d !== d) { t.d = d; t.n.classList.toggle('dead', d); } if (t.k !== k) { t.k = k; t.n.lastChild.textContent = k; } if (t.a !== a) { t.a = a; t.n.setAttribute('aria-label', a); } });
     }
   },
   sample() { if (Game.state === 'play') return; this.sig = ['', '']; [0, 1].forEach(q => { const side = q ? 'atk' : 'def'; $('p' + q).className = 'pl ' + side; $('p' + q).innerHTML = Array.from({ length: 5 }, () => `<div class="pt"><i style="background-image:url('${this.BADGE[side]}')"></i><u></u><span></span></div>`).join(''); }); }, // for the screen where phone controls are moved around

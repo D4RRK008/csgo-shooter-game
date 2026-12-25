@@ -28,15 +28,15 @@ const Net = {
   off() { this.state = 'off'; this.queue = null; this.ui(); },
   bad(e) { if (e && ['revoked', 'not_granted', 'capability_disabled', 'capability_removed', 'transform_error'].includes(e.code)) this.off(); },
   tell() { // what the lobby knows about me
-    if (!this.lobby || this.state === 'off') return; const o = this.host && Game.phase !== 'over' && !this.hidden ? { id: this.id, m: Game.mode, s: Game.ents.length / 2, f: Math.max(0, Game.ents.filter(e => e.bot).length - this.kept()), t: Math.max(...[0, 1].map(q => Game.ents.filter(e => e.bot && e.q === q).length - this.kept(q))), k: Party.n > 1 ? 1 : 0 } : null, w = this.waits.length ? Math.round(this.waits.reduce((a, b) => a + b, 0) / this.waits.length) : null;
+    if (!this.lobby || this.state === 'off') return; const o = this.host && Game.phase !== 'over' && !this.hidden ? { id: this.id, m: Game.kind, s: Game.ents.length / 2, f: Math.max(0, Game.ents.filter(e => e.bot).length - this.kept()), t: Math.max(...[0, 1].map(q => Game.ents.filter(e => e.bot && e.q === q).length - this.kept(q))), k: Party.n > 1 ? 1 : 0 } : null, w = this.waits.length ? Math.round(this.waits.reduce((a, b) => a + b, 0) / this.waits.length) : null;
     const v = { v: PROTO, n: this.myName(), q: this.queue && !this.queue.fol ? { m: this.queue.m, s: this.queue.s } : null, o, z: this.hidden ? 1 : null, g: this.on ? 1 : null, w, c: Chat.wire(0), ...Party.wire(), ...Friends.wire() }, s = (v.ll && new TextEncoder().encode(JSON.stringify(v)).length > 3900 && (v.ll = null), JSON.stringify(v)); if (s === this.told) return; this.told = s; this.lobby.presence(v).catch(e => this.bad(e));
   },
   others() { return this.lobby ? this.lobby.peers().filter(p => !p.sameTab && p.kind === 'viewer' && p.presence && p.presence.v === PROTO) : []; },
 
   /* ----- queue ----- */
-  key: () => ({ m: Opt.mode === 'tdm' ? 'tdm' : 'bomb', s: OSIZES.includes(Opt.size) && Opt.size >= Party.n ? Opt.size : 3 }),
-  title: k => `${k.m === 'tdm' ? 'Deathmatch' : 'Bomb defusal'} ${k.s}v${k.s}`,
-  valid: q => q && (q.m === 'tdm' || q.m === 'bomb') && OSIZES.includes(q.s) ? q : null,
+  key: () => ({ m: Modes.ok(Opt.mode) ? Opt.mode : 'bomb', s: OSIZES.includes(Opt.size) && Opt.size >= Party.n ? Opt.size : 3 }),
+  title: k => `${MODES[k.m].n} ${k.s}v${k.s}`,
+  valid: q => q && Modes.ok(q.m) && OSIZES.includes(q.s) ? q : null,
   find() { if (this.state === 'off' || this.on || !Party.lead) return; this.queue = { ...this.key(), t: Date.now(), at: this.now, met: 0 }; this.tell(); this.ui(); },
   cancel() { this.queue = null; this.tell(); this.ui(); },
   look() {
@@ -45,7 +45,7 @@ const Net = {
     const g = L.filter(same).map(p => p.peer); if (!g.length) { q.met = 0; return; } q.met ||= this.now; const rank = g.filter(x => x < this.label).length; if (this.now - q.met > 1.5 + rank * 5) this.create(); // the first in line opens the match, the rest follow it in
   },
   merge() { // two people opened the same kind of match at once: while I'm still alone, move into theirs
-    if (this.on !== true || this.client || this.busy || Party.n > 1 || Game.state !== 'play' || !(this.now - this.made < 25) || this.own.some(o => o && o !== this.label)) return; const m = Game.mode, s = Game.ents.length / 2;
+    if (this.on !== true || this.client || this.busy || Party.n > 1 || Game.state !== 'play' || !(this.now - this.made < 25) || this.own.some(o => o && o !== this.label)) return; const m = Game.kind, s = Game.ents.length / 2;
     const o = this.others().filter(p => !p.presence.z).map(p => p.presence.o).find(o => o && isId(o.id) && o.m === m && o.s === s && o.f > 0 && (o.k === 1 || o.id < this.id) && !this.black[o.id]); if (!o) return; this.made = -99; Game.leave(); this.queue = { m, s, t: Date.now(), at: this.now, met: 0 }; this.tell(); this.join(o.id);
   },
   took() { if (this.queue && !this.queue.fol) { this.waits.push(clamp((Date.now() - this.queue.t) / 1000, 0, 900)); this.waits = this.waits.slice(-5); } this.queue = null; },
@@ -65,7 +65,7 @@ const Net = {
 
   /* ----- a match ----- */
   setup(o, my, flip) {
-    game0.leave.call(Game, true); Pad.wide(); this.on = true; this.ready = true; this.info = o; this.flip = flip; const g = Game; Object.assign(g, { state: 'play', lift: 0, paused: false, fast: false, mode: o.md, score: [0, 0], round: 0, half: o.len - 1, streak: [0, 0], final: false }); if (SKYL.userData.g) { SKYL.groundColor.copy(SKYL.userData.g); SKYL.intensity = SKYL.userData.i; }
+    game0.leave.call(Game, true); Pad.wide(); this.on = true; this.ready = true; this.info = o; this.flip = flip; const g = Game; Object.assign(g, { state: 'play', lift: 0, paused: false, fast: false, kind: o.md, mode: Modes.base(o.md), score: [0, 0], round: 0, half: o.len - 1, streak: [0, 0], final: false }); if (SKYL.userData.g) { SKYL.groundColor.copy(SKYL.userData.g); SKYL.intensity = SKYL.userData.i; }
     g.sq = flip ? ['def', 'atk'] : ['atk', 'def']; const names = seeded(o.sd, () => NAMES.slice().sort(() => Math.random() - .5)); Lobby.hide();
     for (let id = 0; id < o.sz * 2; id++) { const q = (id < o.sz ? 0 : 1) ^ flip, base = seeded(o.sd + id * 77, () => randomCfg()), mine = id === my; g.ents.push({ q, bot: !mine, base, bn: names[id], id, name: mine ? this.myName() : names[id], pos: new THREE.Vector3(), vel: new THREE.Vector3(), yaw: 0, pitch: 0, spd: 0, money: 800, k: 0, d: 0, a: 0, w: { 1: null, 2: newGun('p9'), 4: { frag: 0, flash: 0, smoke: 0 } }, cur: 'p9', armor: 0, helm: 0, kit: 0, alive: false, cr: 0, cfg: mine ? cloneCfg(UI.cfg) : cloneCfg(base), ai: {}, dmgBy: {}, skill: clamp(o.df + seeded(o.sd + id, () => rand(-.35, .35)), 0, 3), sp: 0, sc: 0, ls: 0 }); this.own[id] ||= 0; }
     g.me = g.ents[my]; g.dress(); g.menuAv && (g.menuAv.root.visible = false); g.cam.clearViewOffset(); Chat.match(true);
@@ -91,7 +91,7 @@ const Net = {
   enc(e) { return [r2(e.pos.x), r2(e.pos.y), r2(e.pos.z), r3(angDiff(e.yaw, 0)), r3(e.pitch), r2(e.cr), r2(e.spd || 0), (e.ground ? 1 : 0) | (e.reload ? 2 : 0) | (e.planting ? 4 : 0) | (e.use > 0 ? 8 : 0) | (e.scoped ? 16 : 0), GID.indexOf(e.cur), e.sc % 1000, e.sp, r2(e.lean || 0), e.reload && e.rk === 'e' ? 1 : 0]; },
   snap() { const g = Game, f = this.flip, b = g.bomb, i = this.info; return { ep: this.ep, md: i.md, sz: i.sz, len: i.len, df: i.df, sd: i.sd, r: g.round, ph: g.phase, ck: r2(Math.max(0, g.clock)), sc: [g.score[f], g.score[1 - f]], sq: g.sq[f], own: this.own, fin: g.final ? 1 : 0, wn: this.wn, pl: g.plan ? g.plan.site : 0,
     st: g.ents.map(e => [Math.max(0, Math.round(e.hp || 0)), Math.round(e.armor), (e.helm ? 1 : 0) | (e.kit ? 2 : 0) | (e.alive ? 4 : 0), e.k, e.d, e.a, e.money, e.w[1] ? GID.indexOf(e.w[1].id) : -1, e.w[2] ? GID.indexOf(e.w[2].id) : -1, e.w[4].frag, e.w[4].flash, e.w[4].smoke, e.sp, e.ls]),
-    bm: b ? [b.carrier ? b.carrier.id : -1, b.planted ? 1 : 0, r2(b.pos.x), r2(b.pos.y), r2(b.pos.z), b.site || 0] : 0, dr: g.drops.slice(-12).map(d => [d.nid || 0, GID.indexOf(d.gun.id), r2(d.m.position.x), r2(d.m.position.y - .12), r2(d.m.position.z)]) }; },
+    bm: b ? [b.carrier ? b.carrier.id : -1, b.planted ? 1 : 0, r2(b.pos.x), r2(b.pos.y), r2(b.pos.z), b.site || 0] : 0, mo: Modes.wire(), dr: g.drops.slice(-12).map(d => [d.nid || 0, GID.indexOf(d.gun.id), r2(d.m.position.x), r2(d.m.position.y - .12), r2(d.m.position.z)]) }; },
   send() {
     if (!this.room || !this.lobby) return; const g = Game, live = this.ready && g.me, acked = this.lastAck || 0; this.acts = this.acts.filter(a => this.now - a.t < (a.s > acked && this.client ? 5 : 1.2)); this.ev = this.ev.filter(a => this.now - a.t < 1.2);
     const need = this.room.peers().some(p => !p.sameTab && !(p.presence && Array.isArray(p.presence.gl) && p.presence.gl.includes(this.label))); if (need && this.now - this.lookT > .16) { this.lookT = this.now; this.lookK = (this.lookK + 1) % this.mine.length; }
@@ -169,7 +169,7 @@ const Net = {
       if (sp !== e.sp || newR && me) { e.sp = sp; if (up) { for (const k of [1, 2]) if (e.w[k]) e.w[k] = newGun(e.w[k].id, e.w[k].sk); if (G[e.cur].slot < 3 && !(e.w[G[e.cur].slot] && e.w[G[e.cur].slot].id === e.cur)) e.cur = g.best(e); game0.spawnEnt.call(g, e, at.x, at.z, at.yaw); e.pos.set(at.x, at.y, at.z); e.m = null; if (me) { g.camYaw = e.yaw; g.vel; UI.respawned(); if (UI.screen === 'buy' && g.mode === 'tdm') UI.buyMenu(false); } } }
       if (!up && e.alive) { this.dying = 1; g.quiet = 1; try { game0.kill.call(g, e, e, 'fall', {}); } finally { this.dying = g.quiet = 0; } e.k = N(s[3], 0, 999); e.d = N(s[4], 0, 999); } if (first && !up) { e.alive = false; e.dead = 30; e.av.root.visible = false; } e.hp = N(s[0], 0, 100); if (!e.peer && !me || i !== my && h.own[i] === hostPeer) this.put(e, at); else if (!me && !e.m) this.put(e, at);
     }); g.score = [N(h.sc[f], 0, 999), N(h.sc[1 - f], 0, 999)];
-    this.bombs(h.bm); this.floor(h.dr); if (newR) UI.onRound(); if (this.refresh) { this.refresh = 0; if (UI.screen === 'buy') UI.buyList(); }
+    this.bombs(h.bm); this.floor(h.dr); Modes.read(h.mo); if (newR) UI.onRound(); if (this.refresh) { this.refresh = 0; if (UI.screen === 'buy') UI.buyList(); }
     if (Array.isArray(h.wn) && h.wn[0] === g.round && this.wnSeen !== this.id + h.wn[0]) { this.wnSeen = this.id + h.wn[0]; if (!first) { const q = (h.wn[1] ? 1 : 0) ^ f, T = g.ents[h.wn[3]]; Snd.jingle(q === 0); UI.banner(`${SIDE[g.sq[q]].n} win the round`, `${tidy(h.wn[2], 60)}. Best player: ${T ? T.name : ''}`, q === 0); } }
     if (h.ph === 'over' && g.phase !== 'over') g.over();
   },

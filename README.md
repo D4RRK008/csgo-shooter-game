@@ -14,7 +14,7 @@ Then go to http://localhost:8000. The first load needs an internet connection, b
 
 ## What's in it
 
-- Bomb defusal and deathmatch against bots, from easy to brutal
+- Bomb defusal, team deathmatch, Frontline, Domination, Hardpoint, Kill confirmed, Gun game and One shot one kill against bots, from easy to brutal
 - Nine weapons with aim down sights, reload and inspect animations
 - Item packs with characters, weapon skins, banners and sprays. Packs cost Scrap, which is earned by playing and can't be bought
 - A Weapons menu, a Locker and a player profile

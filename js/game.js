@@ -1,6 +1,6 @@
 /* Match simulation, rendering, effects and bots. Interface code lives in ui.js. */
 const store = { get(k, d) { try { const v = JSON.parse(localStorage.getItem('hardplastic.' + k), packV); return v ?? d; } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem('hardplastic.' + k, JSON.stringify(v, packR)); } catch (e) { } } };
-const Opt = Object.assign({ sens: 1, fov: 78, vol: .6, gore: 'full', aim: 'hold', cross: '#f7f2e6', quality: matchMedia('(pointer:coarse)').matches ? 'medium' : 'high', invert: false, mode: 'bomb', size: 5, len: 5, diff: 1, side: 'def' }, store.get('opt', {})); if (!['bomb', 'tdm'].includes(Opt.mode)) Opt.mode = 'bomb';
+const Opt = Object.assign({ sens: 1, fov: 78, vol: .6, gore: 'full', aim: 'hold', cross: '#f7f2e6', quality: matchMedia('(pointer:coarse)').matches ? 'medium' : 'high', invert: false, mode: 'bomb', size: 5, len: 5, diff: 1, side: 'def' }, store.get('opt', {})); if (!['bomb', 'tdm', 'front', 'dom', 'hp', 'kc', 'gun', 'one'].includes(Opt.mode)) Opt.mode = 'bomb';
 const SIDE = { atk: { n: 'Raiders', c: '#e0672b' }, def: { n: 'Wardens', c: '#3aa8a4' } };
 const NAMES = 'Moss,Kettle,Dutch,Vega,Biscuit,Hex,Rook,Juno,Tank,Sparrow,Grit,Pixel,Ozzy,Nails,Echo,Mags,Clutch,Domino,Fritz,Sable,Havoc,Wren,Bolt,Marrow'.split(',');
 const BUYT = 18, FREEZE = 6, ROUNDT = 105, BOMBT = 40;
@@ -68,7 +68,7 @@ const Game = {
 
   /* ----- match flow ----- */
   start() {
-    this.leave(true); this.state = 'play'; this.lift = 0; if (SKYL.userData.g) { SKYL.groundColor.copy(SKYL.userData.g); SKYL.intensity = SKYL.userData.i; } this.paused = false; this.mode = Opt.mode; this.score = [0, 0]; this.round = 0; this.half = Opt.len - 1; this.streak = [0, 0]; this.sq = [Opt.side, Opt.side === 'atk' ? 'def' : 'atk'];
+    this.leave(true); this.state = 'play'; this.lift = 0; if (SKYL.userData.g) { SKYL.groundColor.copy(SKYL.userData.g); SKYL.intensity = SKYL.userData.i; } this.paused = false; this.kind = Opt.mode; this.mode = Modes.base(Opt.mode); this.score = [0, 0]; this.round = 0; this.half = Opt.len - 1; this.streak = [0, 0]; this.sq = [Opt.side, Opt.side === 'atk' ? 'def' : 'atk'];
     const names = NAMES.slice().sort(() => Math.random() - .5); Lobby.hide(); for (let q = 0; q < 2; q++) for (let i = 0; i < Opt.size; i++) {
       const bot = q || i, e = { q, bot: !!bot, id: this.ents.length, name: bot ? names.pop() : UI.cfgName(), pos: new THREE.Vector3(), vel: new THREE.Vector3(), yaw: 0, pitch: 0, money: 800, k: 0, d: 0, a: 0, w: { 1: null, 2: newGun('p9'), 4: { frag: 0, flash: 0, smoke: 0 } }, cur: 'p9', armor: 0, helm: 0, kit: 0, alive: false, cr: 0, cfg: bot ? randomCfg() : cloneCfg(UI.cfg), ai: {}, dmgBy: {}, skill: clamp(Opt.diff + rand(-.35, .35), 0, 3) };
       this.ents.push(e);
@@ -87,7 +87,7 @@ const Game = {
       if (!e.alive && this.round > 1) { e.w = { 1: null, 2: newGun('p9'), 4: { frag: 0, flash: 0, smoke: 0 } }; e.armor = e.helm = e.kit = 0; e.cur = 'p9'; } for (const s of [1, 2]) if (e.w[s]) e.w[s] = newGun(e.w[s].id, e.w[s].sk);
       const S = SPAWN[e.team], i = n[e.team]++; this.spawnEnt(e, S.x + (e.team === 'def' ? -2 : 2) + [0, 2.4, -2.4, 4.8, -4.8][i % 5], S.z + (i > 4 ? 2 : 0) + (i % 2), e.team === 'atk' ? 0 : Math.PI);
     }
-    this.phase = this.mode === 'tdm' ? 'live' : 'freeze'; this.clock = this.mode === 'tdm' ? 300 : FREEZE; this.roundT = 0; this.third = false; this.spec = null; this.mvp = null; this.first = 0;
+    this.phase = this.mode === 'tdm' ? 'live' : 'freeze'; this.clock = this.mode === 'tdm' ? Modes.cfg.t : FREEZE; this.roundT = 0; this.third = false; this.spec = null; this.mvp = null; this.first = 0;
     if (this.mode === 'bomb') { const T = this.ents.filter(e => e.team === 'atk'), c = pick(T); this.bomb = { carrier: c, planted: false, pos: new THREE.Vector3() }; this.plan = { site: pick(['A', 'B']), route: Math.random() < .5 ? 0 : 1 }; this.defPlan(); }
     else for (const e of this.ents) { e.money = 16000; const p = this.dmSpawn(e); this.spawnEnt(e, p[0], p[1], rand(TAU)); }
     for (const e of this.ents) if (e.bot) this.botBuy(e); this.camYaw = this.me.yaw; UI.onRound();
@@ -182,7 +182,7 @@ const Game = {
       const boom = wid === 'frag' || wid === 'bomb', f = (k = 3) => [V.x * k + rand(-1.5, 1.5), rand(2, 5), V.z * k + rand(-1.5, 1.5)]; e.av.root.updateMatrixWorld(true);
       if (boom) for (const p of ['head', 'armL', 'armR', 'legL', 'legR']) { if (Math.random() < .85) this.detach(e, p, ...f(5)); } else if (head && (wid === 'long' || wid === 'breach' || wid === 'mag44' || wid === 'ak' || Math.random() < .5)) this.detach(e, 'head', ...f()); else if (wid === 'breach') { this.detach(e, h.side > 0 ? 'armR' : 'armL', ...f()); if (Math.random() < .6) this.detach(e, pick(['legL', 'legR', 'armL', 'armR']), ...f()); } else if (h.part === 'leg' && Math.random() < .6) this.detach(e, h.side > 0 ? 'legR' : 'legL', ...f(2)); else if (wid === 'shiv' && Math.random() < .6) this.detach(e, 'head', ...f(1)); else if (Math.abs(h.side) > .27 && Math.random() < .7) this.detach(e, h.side > 0 ? 'armR' : 'armL', ...f(2));
       this.blood(e.pos.x, e.pos.y + (head ? 1.5 : 1), e.pos.z, V.x * .4, .5, V.z * .4, boom ? 70 : 34); e.pool = 0;
-    } if (this.mode === 'tdm') { this.score[by === e ? 1 - e.q : by.q]++; e.resp = this.t + 3; }
+    } if (this.mode === 'tdm') { if (Modes.byKill) this.score[by === e ? 1 - e.q : by.q]++; e.resp = this.t + 3; }
   },
   explode(pos, by, wid, R, D) { Snd.boom(pos); this.flashL.position.copy(pos); this.flashL.position.y += .6; this.flashL.intensity = 60; const k = R / 7; this.sprite(this.fT, pos.x, pos.y + .6, pos.z, 1.5 * k, .28, { grow: 16 * k, add: 1 }); for (let i = 0; i < 9; i++) this.sprite(this.smT, pos.x + rand(-1, 1) * k, pos.y + rand(.3, 1.8) * k, pos.z + rand(-1, 1) * k, 1.2 * k, rand(.7, 1.6), { grow: 1.6 * k, a: .55 }); for (let i = 0; i < 40; i++) this.cube(pos.x, pos.y + .3, pos.z, rand(-8, 8), rand(2, 9), rand(-8, 8), rand(.03, .09), pick(['#ffb03b', '#3a2c26', '#8c7a68']), rand(.4, 1.1)); const d0 = this.me ? this.cam.position.distanceTo(pos) : 99; this.shake = Math.max(this.shake || 0, clamp(1.4 - d0 / (R * 3), 0, 1));
     for (const e of this.ents) { if (!e.alive || (by !== e && by.q === e.q && wid !== 'bomb')) continue; const dx = e.pos.x - pos.x, dz = e.pos.z - pos.z, d = Math.hypot(dx, e.pos.y + .9 - pos.y, dz); if (d > R) continue; const see = clearLine(pos.x, pos.y + .3, pos.z, e.pos.x, e.pos.y + 1.2, e.pos.z); if (!see && wid !== 'bomb') continue; this.hurt(e, D * Math.pow(1 - d / R, wid === 'bomb' ? .7 : 1.1), by, wid, { d: { x: dx / (d || 1), y: .4, z: dz / (d || 1) }, o: { x: e.pos.x, y: e.pos.y + 1, z: e.pos.z }, t: 0, part: 'body', side: 0 }); } },
@@ -259,7 +259,7 @@ const Game = {
       const b = this.bomb; if (b && !b.carrier && !b.planted && e.team === 'atk' && b.pos.distanceTo(e.pos) < 1.2 && e.alive) { b.carrier = e; this.scene.remove(b.m); b.m = null; if (e === me) UI.toast('You have the bomb'); else if (me.team === 'atk') UI.toast(`${e.name} picked up the bomb`); }
     }
     this.updateNades(dt);
-    if (this.mode === 'tdm') { if (this.phase === 'live' && (this.clock <= 0 || Math.max(...this.score) >= 40)) this.over(); }
+    if (this.mode === 'tdm') { if (this.phase === 'live' && (this.clock <= 0 || Math.max(...this.score) >= Modes.cfg.lim)) this.over(); }
     else if (this.phase === 'freeze') { if (this.clock <= 0) { this.phase = 'live'; this.clock = ROUNDT; UI.live(); } }
     else if (this.phase === 'live' || this.phase === 'planted') {
       const al = s => this.ents.some(e => e.alive && e.team === s); if (this.phase === 'planted') { const b = this.bomb; b.beep -= dt; if (b.beep <= 0) { b.beep = clamp(this.clock / 34, .09, 1); Snd.beep(b.pos); this.flashL.position.copy(b.pos).y += .4; this.flashL.intensity = 4; } if (this.clock <= 0) { this.scene.remove(b.m); this.explode(b.pos.clone(), b.who, 'bomb', 20, 320); this.endRound('atk', 'The bomb went off'); } else if (!al('def')) this.endRound('atk', 'All Wardens eliminated'); }
