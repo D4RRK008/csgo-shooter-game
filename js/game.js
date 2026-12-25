@@ -285,7 +285,7 @@ const Game = {
   fovTo(f, k) { const w = this.cam.aspect < 1 ? f * 1.15 : f; if (Math.abs(this.cam.fov - w) > .05) { this.cam.fov = lerp(this.cam.fov, w, k >= 1 ? 1 : Math.min(1, k * 7)); this.cam.updateProjectionMatrix(); } },
   menuCam(dt) {
     const a = this.menuAv, c = this.cam, lob = UI.screen === 'menu', px = 45, pz = 42.5; if (a) { a.root.position.set(px, 0, pz); const show = lob ? Lobby.stance(0, dt) : 0; a.root.rotation.y = Math.PI + (this.menuYaw || 0) - .25 + show * .17; a.hand.visible = true; poseAvatar(a, dt, { speed: 0, armed: true, pitch: -.25, idle: true, show }); }
-    const w = innerWidth, h = innerHeight, wide = w > 760 || w > h; const near = lob && !(a && a.emo), n = Lobby.count; /* close up in the lobby, stepping back for a party or an emote */ let d = near ? (n ? 3.9 : wide ? 2.95 : 3.3) : wide ? 5.1 : 5.9; const B = lob && Lobby.box, tf = Math.tan((w < h ? 64.4 : wide ? 42 : 56) * Math.PI / 360); if (B) d = Math.max(near ? 1.9 : 3.6, (near ? n ? 1.9 : 1.66 : 2.75) * h / Math.max(120, B.b - B.t) / (2 * tf), (n ? 2.7 : near ? 1.2 : 1.5) * h / Math.max(120, B.r - B.l) / (2 * tf) + .4); _v.set(px, near ? (n ? 1.36 : 1.52) * (UI.cfg.height || 1) : 1.27, pz + d); c.position.lerp(_v, this.camSnap ? 1 : Math.min(1, dt * 6)); this.camSnap = false; c.rotation.set(-.06, 0, 0); this.camYaw = 0;
+    const w = innerWidth, h = innerHeight, wide = w > 760 || w > h; const near = lob && !(a && a.emo), n = Lobby.count; /* close up in the lobby, stepping back for a party or an emote */ let d = near ? (n ? 3.9 : wide ? 2.95 : 3.3) : wide ? 5.1 : 5.9; const B = lob && Lobby.box, tf = Math.tan((w < h ? 64.4 : wide ? 42 : 56) * Math.PI / 360); if (B) d = Math.max(near ? 1.9 : 3.6, (near ? n ? 1.9 : 1.74 : 2.75) * h / Math.max(120, B.b - B.t) / (2 * tf), (n ? 2.7 : near ? 1.2 : 1.5) * h / Math.max(120, B.r - B.l) / (2 * tf) + .4); _v.set(px, near ? (n ? 1.36 : 1.55) * (UI.cfg.height || 1) : 1.27, pz + d); c.position.lerp(_v, this.camSnap ? 1 : Math.min(1, dt * 6)); this.camSnap = false; c.rotation.set(-.06, 0, 0); this.camYaw = 0;
     c.setViewOffset(w, h, B ? w / 2 - (B.l + B.r) / 2 : near && wide ? -16 : wide ? 66 : 0, B ? h / 2 - (B.t + B.b) / 2 : h * (wide && !near ? .05 : .15), w, h); this.fovTo(wide ? 42 : 56, 1); Lobby.tick(dt);
   },
   frame() {
@@ -296,6 +296,6 @@ const Game = {
     if (this.state === 'play') { if (!this.paused) { const n = this.fast && !Net.on && !this.me.alive ? 4 : 1; for (let i = 0; i < n && this.state === 'play'; i++) this.sim(dt); this.animate(dt); this.updateFx(dt); this.camera(dt); UI.hud(dt); } }
     else this.menuCam(dt);
     if (this.state === 'menu' && this.menuAv) this.menuAv.bare(UI.cfg.offGame);
-    if (Opening.on) return Opening.frame(dt); const r = this.r; r.clear(); r.render(this.scene, this.cam); if (this.state === 'play' && this.vm.visible) { r.clearDepth(); const sh = r.shadowMap.autoUpdate; r.shadowMap.autoUpdate = false; r.render(this.vs, this.vc); r.shadowMap.autoUpdate = sh; }
+    if (Opening.on) return Opening.frame(dt); const r = this.r; if (!Stage.draw(r, this.scene, this.cam)) { r.clear(); r.render(this.scene, this.cam); } if (this.state === 'play' && this.vm.visible) { r.clearDepth(); const sh = r.shadowMap.autoUpdate; r.shadowMap.autoUpdate = false; r.render(this.vs, this.vc); r.shadowMap.autoUpdate = sh; }
   },
 };
