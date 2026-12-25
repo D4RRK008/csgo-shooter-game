@@ -57,7 +57,7 @@ One player's browser runs each match, so a determined player could cheat.
 | W A S D | Move |
 | Mouse | Aim and fire |
 | Right click | Aim down sights, scope, or lob a grenade |
-| Space / C / Shift | Jump / crouch / walk |
+| Space / C / Shift | Jump / crouch / walk (tactical sprint in Arcade modes) |
 | R / F | Reload / inspect |
 | E | Plant, defuse or pick up |
 | B | Buy menu |

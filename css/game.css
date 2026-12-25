@@ -340,3 +340,7 @@ body.touch #kbadge{bottom:calc(max(10px,env(safe-area-inset-bottom)) + 88px);wid
 body.touch #obj b{font-size:12px;padding:1px 6px}body.touch #obj i{width:23px;height:23px;font-size:13px}body.touch #obj{gap:3px;top:calc(100% + 18px)}.range #obj,.range #marks{display:none}
 @media(prefers-reduced-motion:reduce){.hot{animation:none}}
 @media(max-height:560px){#dock #gobox{bottom:-12px;padding-bottom:12px;margin-bottom:-12px}.mdlist{grid-template-columns:repeat(auto-fill,minmax(180px,1fr))}.mdlist button{grid-template-columns:26px minmax(0,1fr);padding:9px;gap:2px 8px}.mdlist svg{width:26px;height:26px}.mdlist b{font-size:16px}.mdlist span{font-size:14px}}
+/* tactical sprint */
+#tacbar{position:absolute;left:50%;bottom:92px;width:150px;height:5px;margin-left:-75px;border-radius:3px;background:rgba(20,10,8,.5);opacity:0;transition:opacity .3s}#tacbar i{display:block;height:100%;border-radius:3px;background:#ffd257}
+#touch #t-sprint{width:50px;height:50px;left:calc(var(--l) + 160px);bottom:calc(var(--b) + 92px + var(--up));background-image:linear-gradient(0deg,rgba(255,210,87,.5) var(--k,100%),transparent var(--k,100%))}
+@media(orientation:portrait) and (max-width:760px){#touch #t-sprint{left:calc(var(--l) + 122px);bottom:calc(var(--b) + 216px + var(--up))}}
