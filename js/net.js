@@ -2,7 +2,7 @@
    One player's page runs the match (bots, health, money, bomb, score) and shares it about 15 times a second.
    Every page moves its own player and reports its own hits. If the page running the match goes away, another takes over.
    Everything heard from another page is untrusted: it is checked, limited, and never used as markup. */
-const PROTO = 1, OSIZES = [2, 3], GID = Object.keys(G), PARTS = ['head', 'body', 'leg'], PHASES = ['freeze', 'live', 'planted', 'end', 'over'], CTRL = /[\u0000-\u001f\u007f-\u009f\u00ad\u061c\u200b-\u200f\u2028-\u202e\u2060-\u206f\ufeff]/g;
+const PROTO = 2, OSIZES = [2, 3], GID = Object.keys(G), PARTS = ['head', 'body', 'leg'], PHASES = ['freeze', 'live', 'planted', 'end', 'over'], CTRL = /[\u0000-\u001f\u007f-\u009f\u00ad\u061c\u200b-\u200f\u2028-\u202e\u2060-\u206f\ufeff]/g;
 const tidy = (s, n) => typeof s === 'string' ? s.replace(CTRL, '').trim().slice(0, n) : '', r2 = v => Math.round(v * 100) / 100, r3 = v => Math.round(v * 1000) / 1000, isId = s => typeof s === 'string' && /^m-[a-z0-9]{6,20}$/.test(s);
 function seeded(s, f) { const R = Math.random; let a = s >>> 0; Math.random = () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; try { return f(); } finally { Math.random = R; } }
 const Net = {
@@ -86,7 +86,7 @@ const Net = {
   readLook(s) { try { const r = JSON.parse(s), c = cleanChar(r.c); if (!c) throw 0; c.guns = {}; for (const id of SKINNABLE) if (r.g && Object.hasOwn(r.g, id)) c.guns[id] = cleanGun(r.g[id], id); if (SKINNABLE.includes(r.h)) c.guns.hold = r.h; return c; } catch (e) { return cloneCfg(DEFAULTS.male); } },
 
   /* ----- sending ----- */
-  act(t, ...d) { const s = ++this.seq; this.acts.push({ s, t: this.now, d: [s, t, ...d] }); if ('bdtn'.includes(t)) this.inv = s; },
+  act(t, ...d) { const s = ++this.seq; this.acts.push({ s, t: this.now, d: [s, t, ...d] }); if ('bdtnl'.includes(t)) this.inv = s; },
   tellAll(t, ...d) { const s = ++this.evs; this.ev.push({ s, t: this.now, d: [s, t, ...d] }); },
   enc(e) { return [r2(e.pos.x), r2(e.pos.y), r2(e.pos.z), r3(angDiff(e.yaw, 0)), r3(e.pitch), r2(e.cr), r2(e.spd || 0), (e.ground ? 1 : 0) | (e.reload ? 2 : 0) | (e.planting ? 4 : 0) | (e.use > 0 ? 8 : 0) | (e.scoped ? 16 : 0), GID.indexOf(e.cur), e.sc % 1000, e.sp, r2(e.lean || 0), e.reload && e.rk === 'e' ? 1 : 0]; },
   snap() { const g = Game, f = this.flip, b = g.bomb, i = this.info; return { ep: this.ep, md: i.md, sz: i.sz, len: i.len, df: i.df, sd: i.sd, r: g.round, ph: g.phase, ck: r2(Math.max(0, g.clock)), sc: [g.score[f], g.score[1 - f]], sq: g.sq[f], own: this.own, fin: g.final ? 1 : 0, wn: this.wn, pl: g.plan ? g.plan.site : 0,
@@ -95,7 +95,7 @@ const Net = {
   send() {
     if (!this.room || !this.lobby) return; const g = Game, live = this.ready && g.me, acked = this.lastAck || 0; this.acts = this.acts.filter(a => this.now - a.t < (a.s > acked && this.client ? 5 : 1.2)); this.ev = this.ev.filter(a => this.now - a.t < 1.2);
     const need = this.room.peers().some(p => !p.sameTab && !(p.presence && Array.isArray(p.presence.gl) && p.presence.gl.includes(this.label))); if (need && this.now - this.lookT > .16) { this.lookT = this.now; this.lookK = (this.lookK + 1) % this.mine.length; }
-    const o = { v: PROTO, i: ++this.tick0, n: this.myName(), pf: Packs.prof, pt: Party.code && Party.n > 1 ? [Party.code, Party.n] : null, m: live ? this.enc(g.me) : null, a: this.acts.map(a => a.d).slice(-24), c: Chat.wire(1), gl: this.got.slice(-8), lk: need ? [this.lookK, this.mine.length, this.mine[this.lookK]] : null, z: this.hidden || this.hidden2 ? 1 : null, h: this.host && live ? this.snap() : null, b: this.host && live ? g.ents.map(e => this.enc(e)) : null, x: this.host ? this.ev.map(a => a.d).slice(-24) : null };
+    const o = { v: PROTO, i: ++this.tick0, n: this.myName(), pf: Packs.prof, pt: Party.code && Party.n > 1 ? [Party.code, Party.n] : null, m: live ? this.enc(g.me) : null, kt: Kits.on ? Kits.mine : null, a: this.acts.map(a => a.d).slice(-24), c: Chat.wire(1), gl: this.got.slice(-8), lk: need ? [this.lookK, this.mine.length, this.mine[this.lookK]] : null, z: this.hidden || this.hidden2 ? 1 : null, h: this.host && live ? this.snap() : null, b: this.host && live ? g.ents.map(e => this.enc(e)) : null, x: this.host ? this.ev.map(a => a.d).slice(-24) : null };
     const size = () => new TextEncoder().encode(JSON.stringify(o)).length; if (size() > 3950) o.lk = null; while (size() > 3950 && (o.x && o.x.length || o.a.length)) (o.x && o.x.length > o.a.length ? o.x : o.a).shift(); this.room.presence(o).catch(e => { this.bad(e); if (this.state === 'off') this.lost(); });
   },
   lost() { if (this.on && Game.state === 'play') { UI.note = 'The connection to the match was lost.'; Game.leave(); } },

@@ -124,7 +124,7 @@ const Game = {
   floor(x, z, y) { const r = .3; let m = 0; for (let c = Math.floor(z - r); c <= Math.floor(z + r); c++) for (let a = Math.floor(x - r); a <= Math.floor(x + r); a++) { const i = a + c * MW, h = HT[i]; if (h <= y + STEP && h > m) m = h; if (SPAN && SPAN[i]) for (const s of SPAN[i]) if (s[1] <= y + STEP && s[1] > m) m = s[1]; } return m; },
   move(e, c, dt) {
     const g = G[e.cur], h = 1.8 - e.cr * .5; e.cr = clamp(e.cr + (c.crouch ? dt : -dt) * 7, 0, 1); const froze = this.phase === 'freeze' || e.use > 0;
-    let max = 5.9 * g.spd * (e.tac ? Sprint.FAST : 1) * (e.scoped ? .45 : 1) * Ads.slow(e) * (e.cr > .5 ? .42 : c.walk ? .52 : 1) * (e.slow > this.t ? .6 : 1) * (1 - .35 * Math.abs(e.lean || 0)); if (froze) max = 0; const v = e.vel;
+    let max = 5.9 * g.spd * Kits.quick(e) * (e.tac ? Sprint.FAST : 1) * (e.scoped ? .45 : 1) * Ads.slow(e) * (e.cr > .5 ? .42 : c.walk ? .52 : 1) * (e.slow > this.t ? .6 : 1) * (1 - .35 * Math.abs(e.lean || 0)); if (froze) max = 0; const v = e.vel;
     if (e.ground) { const s = Math.hypot(v.x, v.z), d = Math.max(0, s - Math.max(s, 2) * 7.5 * dt) / (s || 1); v.x *= d; v.z *= d; }
     const cap = e.ground ? max : Math.min(max, .9), cur = v.x * c.wx + v.z * c.wz, add = clamp(cap - cur, 0, (e.ground ? 11 : 14) * max * dt); v.x += c.wx * add; v.z += c.wz * add;
     if (c.jump && e.ground && !froze) { v.y = 6.7; e.ground = false; if (e === this.me) Snd.step(null, .1); }
