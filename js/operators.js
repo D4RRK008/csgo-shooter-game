@@ -132,19 +132,46 @@ function buildVykron(c, W, M) {
   M.torso.push(done(shell([[.5, .16, .08, .1], [.56, .12, .075, .09], [.62, .075, .066, .075]], .545, .615, .012, .012, K2, { arc: [62, 298], n: 18, rows: 3, puff: (a, q) => .008 * Math.sin(q * 5 + a * .08) }), .12, .08)); // hood gathers at the shoulders
 }
 
+/* The bodies stop at a flat neck, just short of the head. This carries the neck on up inside the skull, in whatever colour it has there
+   (skin, fur, cookie, cloth), so head and neck stay joined from every side and when the head turns or tips. It is a piece of its own so your own view can leave it out. */
+function nape(torso, W, skin) {
+  if (!torso) return null; const p = torso.attributes.position, C = torso.attributes.color, N = new Map(); let best = null;
+  for (let i = 0; i < p.count; i++) { const y = p.getY(i); if (y < .64 || y > .7 || Math.hypot(p.getX(i), p.getZ(i)) > .08) continue; const k = [C.getX(i), C.getY(i), C.getZ(i)], q = k.map(v => Math.round(v * 24)).join(), n = N.get(q) || { n: 0, k }; n.n++; N.set(q, n); if (!best || n.n > best.n) best = n; }
+  if (!best) return null; { const S = new THREE.Color(skin), s = S.r + S.g + S.b || 1; let own = null; for (const q of N.values()) { const t = q.k[0] + q.k[1] + q.k[2] || 1; if (t > s * .55 && Math.abs(q.k[0] / t - S.r / s) + Math.abs(q.k[1] / t - S.g / s) + Math.abs(q.k[2] / t - S.b / s) < .06 && (!own || q.n > own.n)) own = q; } if (own) best = own; } // bare skin before a collar or choker round it
+  const row = (y, o, f = 0) => { const r = Clay.at(W.t, Math.min(y, .66)); return [y, r[1] + o, r[2] + o - f, r[3] + o]; }; // f: the front leans back, so it never comes through the face
+  const g = Clay.done([Clay.loft([row(.612, -.003), row(.625, .0003), row(.645, .0012), row(.665, .0012), row(.7, .001, .004), row(.75, -.002, .026), row(.8, -.01, .05)], '#ffffff', { n: 20 })], .95, 0), q = g.attributes.position, K = g.attributes.color, near = [];
+  for (let i = 0; i < p.count; i++) if (p.getY(i) > .6 && p.getY(i) < .7 && Math.hypot(p.getX(i), p.getZ(i)) < .085 && Math.abs(C.getX(i) - best.k[0]) + Math.abs(C.getY(i) - best.k[1]) + Math.abs(C.getZ(i) - best.k[2]) < .22) near.push(i); /* the neck itself, not a strap or collar on it */
+  for (let i = 0; i < q.count; i++) { let k = best.k; if (q.getY(i) < .655) { let d = 1e9; for (const j of near) { const e = (p.getX(j) - q.getX(i)) ** 2 + (p.getY(j) - q.getY(i)) ** 2 + (p.getZ(j) - q.getZ(i)) ** 2; if (e < d) { d = e; k = [C.getX(j), C.getY(j), C.getZ(j)]; } } } K.setXYZ(i, ...k); } // the lower edge takes on the colour under it, so no line shows
+  const T0 = best.k[0] + best.k[1] + best.k[2] || 1, like = i => { const t = C.getX(i) + C.getY(i) + C.getZ(i) || 1; return t > T0 * .4 && t < T0 * 2 && Math.abs(C.getX(i) / t - best.k[0] / T0) + Math.abs(C.getY(i) / t - best.k[1] / T0) + Math.abs(C.getZ(i) / t - best.k[2] / T0) < .07; }, keep = [], stub = i => p.getY(i) > .628 && Math.hypot(p.getX(i), p.getZ(i)) < .08 && like(i); for (let i = 0; i < p.count; i += 3) if (!(stub(i) && stub(i + 1) && stub(i + 2))) keep.push(i, i + 1, i + 2);
+  for (const k of ['position', 'normal', 'color']) { const a = torso.attributes[k], o = new Float32Array(keep.length * 3); keep.forEach((j, n) => { o[n * 3] = a.getX(j); o[n * 3 + 1] = a.getY(j); o[n * 3 + 2] = a.getZ(j); }); torso.setAttribute(k, new THREE.BufferAttribute(o, 3)); } // the old flat top goes, or its rim would show when the head tips
+  return g;
+}
+
+/* The neck bends: its foot stays on the shoulders, its top goes with the head. Worked out just before drawing, and only when the head has moved */
+function bendy(m, rest, torso, head) {
+  const P = rest.attributes.position, N = rest.attributes.normal, n = P.count, rel = new THREE.Quaternion(), was = new THREE.Quaternion(), q = new THREE.Quaternion(), none = new THREE.Quaternion(), v = new THREE.Vector3(), rows = new Map(), at = new Uint8Array(n), W = [], up = m.updateMatrixWorld;
+  for (let i = 0; i < n; i++) { const y = Math.round(P.getY(i) * 500); if (!rows.has(y)) { rows.set(y, W.length); const t = clamp((y / 500 - .622) / .078, 0, 1); W.push(t * t * (3 - 2 * t)); } at[i] = rows.get(y); }
+  m.updateMatrixWorld = function (force) {
+    rel.copy(torso.quaternion).invert().multiply(head.quaternion); if (Math.abs(rel.dot(was)) < .9999995) {
+      was.copy(rel); const p = m.geometry.attributes.position, o = m.geometry.attributes.normal, Q = W.map(w => none.clone().slerp(rel, w)), y0 = head.position.y;
+      for (let i = 0; i < n; i++) { q.copy(Q[at[i]]); v.fromBufferAttribute(P, i); v.y -= y0; v.applyQuaternion(q); p.setXYZ(i, v.x, v.y + y0, v.z); v.fromBufferAttribute(N, i).applyQuaternion(q); o.setXYZ(i, v.x, v.y, v.z); } p.needsUpdate = o.needsUpdate = true;
+    } up.call(this, force);
+  };
+}
+
 /* ---------- on to the skeleton ---------- */
 const Sculpted = {
   store: new Map(), looks: {}, kind(c) { const o = OUTFIT[c.shirt], r = this.looks[c.shirt]; return o && o.sculpt ? o.sculpt : r && c.pants === c.shirt && !(c.pics || []).length && !Object.keys(c.paint || {}).some(k => c.paint[k]) ? r : Operator.can(c) ? (c, W, M) => Operator.build(c, W, M) : null; },
   parts(c, f) { // finished geometry for a look, shared by everyone who wears it
     const { height, build, bust, guns, gun, tint: t, paint: p, ...look } = c, lite = Style.lite = TOUCH && Game.state !== 'menu', key = JSON.stringify([look, gun, lite]); /* phones keep the plain shapes in a match, where there are many players */ let e = this.store.get(key); if (e) { this.store.delete(key); this.store.set(key, e); return e; }
-    const M = {}; for (const k of ['torso', 'head', ...['arm', 'fore', 'palm', 'leg', 'shin', 'foot'].flatMap(n => [n + 'R', n + 'L'])]) M[k] = []; f(c, FORM[c.body] || FORM.male, M); e = {}; for (const k in M) { const L = M[k].flat(9).filter(Boolean); if (L.length) e[k] = Clay.joinUp(L); } Style.finish(e); this.store.set(key, e);
+    const M = {}; for (const k of ['torso', 'head', ...['arm', 'fore', 'palm', 'leg', 'shin', 'foot'].flatMap(n => [n + 'R', n + 'L'])]) M[k] = []; f(c, FORM[c.body] || FORM.male, M); e = {}; for (const k in M) { const L = M[k].flat(9).filter(Boolean); if (L.length) e[k] = Clay.joinUp(L); } { const g = nape(e.torso, FORM[c.body] || FORM.male, c.skin); if (g) e.neck = g; } Style.finish(e); this.store.set(key, e);
     if (this.store.size > 24) { const [old, g] = this.store.entries().next().value; this.store.delete(old); for (const k in g) g[k].dispose(); } return e; // a mesh still using it simply uploads again
   },
 };
 function sculptAvatar(cfg, make) {
   const W = FORM[cfg.body] || FORM.male, D = BODY[cfg.body] || BODY.male, F = { ...(FIG[cfg.body] || FIG.male), armX: W.armX, legX: W.legX }, geo = Sculpted.parts(cfg, make), root = new THREE.Group(), body = new THREE.Group(), joints = {}, flesh = new Set(); root.add(body); movePaint(cfg.paint ||= {});
   const grp = (par, x, y, z) => { const g = new THREE.Group(); g.position.set(x, y, z); par.add(g); return g; }, hang = (k, par) => { if (!geo[k]) return; const m = new THREE.Mesh(geo[k], SKINMAT); m.castShadow = m.receiveShadow = true; m.userData.shared = true; par.add(m); flesh.add(m); if (geo['lit_' + k]) { const q = new THREE.Mesh(geo['lit_' + k], BMAT.glow); q.userData.shared = true; par.add(q); } };
-  const upper = grp(body, 0, SK.HIP, 0), torso = grp(upper, 0, 0, 0), head = grp(upper, 0, SK.SHO, 0); hang('torso', torso); hang('head', head); let skirt = null; if (geo.skirt) { skirt = new THREE.Mesh(geo.skirt.clone(), SKINMAT); skirt.castShadow = skirt.receiveShadow = true; skirt.userData.rest = geo.skirt.attributes.position.array; skirt.geometry.userData = { join: geo.skirt.userData.join ||= Style.groups(geo.skirt.attributes.position.array, geo.skirt.attributes.normal.array) }; torso.add(skirt); flesh.add(skirt); } head.scale.setScalar(W.head); head.position.y += .012;
+  const upper = grp(body, 0, SK.HIP, 0), torso = grp(upper, 0, 0, 0), head = grp(upper, 0, SK.SHO, 0); hang('torso', torso); hang('head', head); if (geo.neck) { const m = new THREE.Mesh(geo.neck.clone(), SKINMAT); m.castShadow = m.receiveShadow = true; m.userData.neck = true; torso.add(m); flesh.add(m); bendy(m, geo.neck, torso, head); } let skirt = null; if (geo.skirt) { skirt = new THREE.Mesh(geo.skirt.clone(), SKINMAT); skirt.castShadow = skirt.receiveShadow = true; skirt.userData.rest = geo.skirt.attributes.position.array; skirt.geometry.userData = { join: geo.skirt.userData.join ||= Style.groups(geo.skirt.attributes.position.array, geo.skirt.attributes.normal.array) }; torso.add(skirt); flesh.add(skirt); } head.scale.setScalar(W.head); head.position.y += .012;
   const limb = (n, s, par, x, y, L) => { const k = s > 0 ? 'R' : 'L', g = grp(par, s * x, y, 0); hang(n + k, g); let p = g; for (const [m, d] of L) { p = joints[m + k] = grp(p, 0, -d, 0); hang(m + k, p); } return g; }, arm = s => limb('arm', s, upper, W.armX, SK.ARM, [['fore', SK.UA], ['palm', SK.FA]]), leg = s => limb('leg', s, body, W.legX, SK.HIP, [['shin', SK.TH], ['foot', SK.SH]]);
   const parts = { head, torso, armR: arm(1), armL: arm(-1), legR: leg(1), legL: leg(-1) }, hand = grp(joints.foreR, 0, -SK.FA - .07, 0); hand.name = 'hand'; hand.rotation.x = -Math.PI / 2; root.scale.set(cfg.build, cfg.height, cfg.build);
   const loose = (k, x, y, z) => [-1, 1].map(s => { const g = grp(torso, s * x, y, z); hang(k + (s > 0 ? 'R' : 'L'), g); return g; }), wings = geo.wingR ? loose('wing', .05, .46, .1) : null, tails = geo.tailR ? loose('tail', .07, .53, .12) : null;

@@ -34,7 +34,7 @@ const FP = {
   /* own body: arms and head are drawn as ghosts, the rest steps back so the eyes sit in front of the chest */
   body(e, on) {
     const a = e.av, seen = new Set(); if (on) { seen.add(a.parts.torso); seen.add(a.parts.legR); seen.add(a.parts.legL); }
-    a.root.traverse(o => { if (!o.isMesh) return; if (!o.userData.mat0 && o.material !== this.ghost) o.userData.mat0 = o.material; let own = false; for (let p = o.parent; p && p !== a.root; p = p.parent) if (seen.has(p)) own = true; if (on && own && o.parent === a.parts.torso && !a.flesh.has(o)) own = this.clear(o); o.material = on && !own ? this.ghost : o.userData.mat0 || o.material; });
+    a.root.traverse(o => { if (!o.isMesh) return; if (!o.userData.mat0 && o.material !== this.ghost) o.userData.mat0 = o.material; let own = false; for (let p = o.parent; p && p !== a.root; p = p.parent) if (seen.has(p)) own = true; if (on && own && o.parent === a.parts.torso && !a.flesh.has(o)) own = this.clear(o); if (o.userData.neck) own = false; /* it would stand right in front of your eyes */ o.material = on && !own ? this.ghost : o.userData.mat0 || o.material; });
     const c = e.cfg; if (on) a.root.scale.set(Math.min(1, c.build), Math.min(1, c.height), Math.min(1, c.build)); else a.root.scale.set(c.build, c.height, c.build);
   },
   clear(o) { if (o.userData.clear === undefined) { const g = o.geometry; g.computeBoundingBox(); const b = g.boundingBox; o.userData.clear = b.max.y < .72 && !(b.min.z < -.42 && b.max.y > .3); } return o.userData.clear; }, // built shapes near the eyes stay out of view
