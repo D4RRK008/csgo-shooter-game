@@ -1,7 +1,7 @@
 /* Battle pass. Free for everyone: finishing matches earns pass XP, the same amount as the Scrap you earn.
    XP is kept with your match stats (stats.bp) and claimed rewards with your pack items, so both already save to your account. */
 const Pass = {
-  STEP: 300, name: 'Night Shift', sel: null, get tiers() { return this.L ||= PRIZES.filter(p => p.s === 'bp'); }, get xp() { return cNum(Profile.stats.bp, 0, 1e9, 0); },
+  STEP: 300, name: 'Night Shift', sel: null, get tiers() { return this.L ||= PRIZES.filter(p => p.s === 'bp' && !p.off); }, get xp() { return cNum(Profile.stats.bp, 0, 1e9, 0); },
   tier(xp = this.xp) { return Math.min(this.tiers.length, Math.floor(xp / this.STEP)); }, open_(i) { return i < this.tier(); }, get ready() { return this.tiers.filter((p, i) => this.open_(i) && !Packs.has(p.id)); },
   earn(S, sc) { // after a match, before the new stats are stored
     const was = cNum(S.bp, 0, 1e9, 0), xp = was + sc, a = this.tier(was), b = this.tier(xp), n = this.tiers.length; return { xp, html: a >= n ? '' : `<p class="earned${b > a ? ' pack' : ''}">+${sc} battle pass XP. ${b > a ? `You reached tier ${b}! Claim your reward in the lobby.` : `${this.STEP - xp % this.STEP} XP to tier ${b + 1}.`}</p>` };
