@@ -22,7 +22,7 @@ const Badges = {
   kill(e, wid, h) {
     const m = Game.me, range = Game.mode === 'range', now = performance.now(); if (range && now - (this.last || 0) > 4000) this.n = 0; this.last = now; this.n++;
     const foes = Game.ents.filter(x => x.q !== m.q).length, ace = Game.mode === 'bomb' && foes > 1 && this.n >= foes, t = ace ? 5 : Math.min(5, this.n), head = h.part === 'head', first = !range && Game.ents.reduce((a, x) => a + (x.id === e.id ? 0 : x.fell || 0), 0) === 0;
-    const icon = e.snow && e.snow !== 'tiles' ? 'snow' : wid === 'frag' || wid === 'bomb' ? 'blast' : G[wid] && G[wid].melee ? 'blade' : head ? 'head' : 'skull', how = [first && 'First blood', { snow: 'Snowman', blast: wid === 'bomb' ? 'Bomb' : 'Grenade', blade: 'Knife' }[icon], head && 'Headshot'].filter(Boolean).join(', ');
+    const icon = e.snow === true ? 'snow' : wid === 'frag' || wid === 'bomb' ? 'blast' : G[wid] && G[wid].melee ? 'blade' : head ? 'head' : 'skull', how = [first && 'First blood', { snow: 'Snowman', blast: wid === 'bomb' ? 'Bomb' : 'Grenade', blade: 'Knife' }[icon], head && 'Headshot'].filter(Boolean).join(', ');
     this.show(t, icon, ace ? 'Ace' : this.n > 5 ? `${this.n} kills` : this.NAME[this.n], range ? how : how ? `${e.name}. ${how}` : e.name, Math.min(5, this.n));
   },
   show(t, icon, title, sub, pips) {

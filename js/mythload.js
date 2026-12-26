@@ -146,9 +146,9 @@ if (vK > 3.5) c = vec3(.75, .07, .05); else if (vK > 2.5) { c = vec3(.012, .008,
   };
 
   const X = {
-    A, L, last: 0, rl: 0, at: null,
+    A, L, SHOW, LOOK, extra: [], kit: { ez, mv, at, F, M, ring, chord, bell }, last: 0, rl: 0, at: null,
     of(e) { const g = e.av && e.av.hand.children[0], f = g && g.userData.fx; return f && f.reload || null; },
-    clear() { if (!L.g || !this.on) return; this.on = 0; for (const o of [L.window, L.ring, L.chain, L.hook, L.wolf, L.box, L.weave, L.pull, L.moon, ...Object.values(L.shards)]) o.visible = false; if (this.mag) { this.mag.scale.setScalar(1); this.mag = null; } },
+    clear() { if (!L.g || !this.on) return; this.on = 0; for (const o of [L.window, L.ring, L.chain, L.hook, L.wolf, L.box, L.weave, L.pull, L.moon, ...this.extra, ...Object.values(L.shards)]) o.visible = false; if (this.mag) { this.mag.scale.setScalar(1); this.mag = null; } },
     frame(e) { // your own rifle, once it is in place
       const o = Reload.now, id = this.of(e), g = Game.vmGun; if (!o || !o.a || !id || o.a.myth !== id || !g || !g.userData.mag) return this.clear(); if (!L.g) L.make(); if (this.rl !== e.rl0) { this.rl = e.rl0; this.last = 0; } this.on = 1; L.g.visible = true;
       Game.vm.updateMatrixWorld(true); g.updateWorldMatrix(true, true); L.gun.matrix.copy(g.matrixWorld); L.gun.matrixWorldNeedsUpdate = true; for (const s of Object.values(L.shards)) s.visible = false; const p = o.p, was = this.last; this.last = p; this.mag = g.userData.mag;
@@ -156,7 +156,7 @@ if (vK > 3.5) c = vec3(.75, .07, .05); else if (vK > 2.5) { c = vec3(.012, .008,
     },
     tick(dt) {
       U.t.value = performance.now() / 1000 % 3600; const m = Game.me, play = Game.state === 'play', id = play && m && Game.vmGun && this.of(m);
-      if (id && !L.g) { L.make(); const M = Game.vmGun.userData.mag, all = [L.window, L.ring, L.chain, L.hook, L.wolf, L.box, L.fly, L.weave, L.pull, L.moon]; if (M) all.push(L.shard(id, M)); L.g.visible = true; for (const q of all) q.visible = true; try { Game.r.compile(Game.vs, Game.vc); } catch (e) { /* they compile on first use instead */ } for (const q of all) q.visible = false; }
+      if (id && !L.g) { L.make(); const M = Game.vmGun.userData.mag, all = [L.window, L.ring, L.chain, L.hook, L.wolf, L.box, L.fly, L.weave, L.pull, L.moon, ...this.extra]; if (M) all.push(L.shard(id, M)); L.g.visible = true; for (const q of all) q.visible = true; try { Game.r.compile(Game.vs, Game.vc); } catch (e) { /* they compile on first use instead */ } for (const q of all) q.visible = false; }
       if (!L.g) return; if (this.on && (!play || !m.alive || !m.reload || !id)) this.clear(); if (L.live) L.drift(play ? dt : 9); L.g.visible = !!(this.on || L.live);
     },
   };
