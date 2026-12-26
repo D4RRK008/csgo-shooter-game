@@ -141,5 +141,5 @@ float in_ = smoothstep(.02, -.02, d), rim = smoothstep(-.13, -.0, d); ` + (wolf 
     },
   };
   FX.velvet.inspect = Requiem; FX.mark.inspect = Hunt; const tick = Fx.tick; Fx.tick = function (dt) { tick.call(this, dt); U.t.value = performance.now() / 1000 % 3600; Requiem.tick(dt); Hunt.tick(dt); };
-  return { Requiem, Hunt };
+  return { Requiem, Hunt, kit: { base, paint, quad, group, mesh, chord, bell, ease, NOISE } };
 })();

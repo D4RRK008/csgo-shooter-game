@@ -37,7 +37,7 @@ vec2 q = vec2(abs(vMapUv.x - .5) * 11., vMapUv.y * 12. - uT * 1.5); float n = sn
     return { s, geo, m, own, live, dot: Object.assign(mat(dot), { depthTest: false }), plane: new THREE.PlaneGeometry(1, 1) };
   })();
   return {
-    S, digits, BIG, flare: 0, ks: -1, n: -1,
+    S, arc, bar, line, thorn, digits, BIG, flare: 0, ks: -1, n: -1,
     rig(g, id) { // folded, as everyone sees it
       const K = kit(id), s = K.s, G = new THREE.Group(), add = (geo, m, k, w, h, y, z) => { const o = new THREE.Mesh(geo, m); o.scale.set(w, h, k === 'body' ? 1 : 1); o.position.set(0, y, z); o.userData = { shared: true, k }; o.renderOrder = 5; G.add(o); return o; }, base = .084;
       add(K.geo, K.m.body, 'body', 1, 1, base, 0); add(K.plane, K.m.face, 'face', W, W, base, 0); add(K.plane, K.m.num, 'num', .072, .036, -.004, .054); G.position.set(0, s.y - base, s.z); G.scale.setScalar(HIP); g.add(G); g.userData.holoS = { id, G, s, K, base };
