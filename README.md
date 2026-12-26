@@ -17,7 +17,7 @@ Then go to http://localhost:8000. The first load needs an internet connection, b
 - Bomb defusal, team deathmatch, Frontline, Domination, Hardpoint, Kill confirmed, Gun game and One shot one kill against bots, from easy to brutal
 - Ten weapons with aim down sights, reload and inspect animations
 - Ranked play with two separate ladders, one for Defuse and one for Arcade, from Bronze to Legend, and a Top 100 leaderboard. Outside claude.ai the leaderboard needs the newest `firestore.rules` to be published
-- Lucky draws of ten items with no repeats, where each pull costs more and the tenth always finishes the set, and a shop with skin bundles and single items. Both cost Scrap, which is earned by playing and can't be bought
+- Lucky draws with one character, one weapon, one knife and five calling cards. There are no repeats, each pull costs more, and the eighth always finishes the set, and a shop with skin bundles and single items. Both cost Scrap, which is earned by playing and can't be bought
 - A Weapons menu, a Locker and a player profile
 - Touch controls for phones
 - A New Year lobby (a rooftop party with fireworks) and loading screen. To put them away, remove `class="newyear"` from `<body>` in `index.html`. The Christmas lobby is still in `js/xmas.js`: load it in place of `js/newyear.js`, with `class="xmas"`
