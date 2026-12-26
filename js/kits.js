@@ -3,7 +3,7 @@
    the modes that hand out weapons ignore loadouts. In online matches everyone sends their pick and the page that runs the match hands it out. */
 const Kits = {
   PRI: ['ak', 'kite', 'wasp', 'breach', 'hog', 'long', 'stg'], /* saved loadouts keep the number, so new guns go last */ SEC: ['p9', 'mag44'], NADES: [['frag', 'flash'], ['frag', 'smoke'], ['flash', 'smoke']],
-  PERKS: [['reload', 'Quick hands', 'Reload 25% faster'], ['fast', 'Light feet', 'Move 7% faster'], ['nades', 'Full pockets', 'Two of each grenade'], ['ammo', 'Scavenger', 'Kills refill your spare ammo'], ['helm', 'Helmet', 'Your head is armoured too']],
+  PERKS: [['reload', 'Quick hands', 'Reload 25% faster'], ['fast', 'Light feet', 'Move 7% faster'], ['nades', 'Full pockets', 'Two stims, and two of each grenade'], ['ammo', 'Scavenger', 'Kills refill your spare ammo'], ['helm', 'Helmet', 'Your head is armoured too']],
   DEF: [['Assault', [0, 0, 0, 0]], ['Close range', [2, 0, 0, 1]], ['Breacher', [3, 1, 2, 4]], ['Support', [4, 0, 1, 2]], ['Sniper', [5, 1, 1, 3]]], BOTS: [0, 0, 1, 1, 2, 3, 4, 5], told: false, from: 'menu',
   get on() { return Game.state === 'play' && Game.mode === 'tdm' && !Modes.fixed && !!Game.me; },
 
@@ -46,7 +46,7 @@ const Kits = {
   },
   paint() { const n = UI.screen === 'kits' && $('kibody').querySelector('img:not([src])'); if (!n) return; const k = Armory.id(n), P = Armory.pics; try { P[k] ||= Armory.shot(n.dataset.g, Armory.data(n.dataset.g, n.dataset.k), 400, 190); } catch (e) { P[k] = 'data:,'; } n.src = P[k]; this.pt = setTimeout(() => this.paint(), 0); },
   init() {
-    const s = document.createElement('section'); s.id = 'kits'; s.className = 'scr over'; s.hidden = true; s.innerHTML = '<div class="paper"><header><h2>Loadouts</h2><p>You start Arcade matches with the one you pick here.</p><button id="kidone" class="pri">Done</button></header><div id="kibody"></div></div>'; $('arms').after(s); this.box = s.firstElementChild;
+    const s = document.createElement('section'); s.id = 'kits'; s.className = 'scr over'; s.hidden = true; s.innerHTML = '<div class="paper"><header><h2>Loadouts</h2><p>You start Arcade matches with the one you pick here. Everyone carries a stim too.</p><button id="kidone" class="pri">Done</button></header><div id="kibody"></div></div>'; $('arms').after(s); this.box = s.firstElementChild;
     $('arclose').insertAdjacentHTML('beforebegin', '<button id="arkits">Loadouts</button>'); $('arkits').onclick = () => { Snd.click(); this.open('arms'); }; $('kidone').onclick = () => { Snd.click(); this.shut(); };
     s.addEventListener('click', e => { const b = e.target.closest('[data-kslot],[data-kset]'); if (!b) return; const a = this.all, t = b.dataset.kslot ? `[data-kslot="${b.dataset.kslot}"]` : `[data-kset="${b.dataset.kset}"][data-v="${b.dataset.v}"]`; if (b.dataset.kslot) a.i = +b.dataset.kslot; else a.L[a.i][1][+b.dataset.kset] = +b.dataset.v; this.save(a); Snd.click(); this.draw(); const n = s.querySelector(t); n && n.focus({ preventScroll: true }); });
     s.addEventListener('input', e => { if (e.target.id !== 'kiname') return; const a = this.all; a.L[a.i][0] = e.target.value.trim(); this.save(a); s.querySelector('.kslots [aria-pressed=true] b').textContent = this.all.L[a.i][0]; });
