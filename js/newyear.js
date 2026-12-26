@@ -1,0 +1,88 @@
+/* New Year in the lobby: a rooftop party over the city at midnight, with fireworks. It takes the place of js/xmas.js while <body> has class="newyear".
+   Matches keep their normal look: the yard is only hidden while the lobby itself is being drawn. */
+const Season = {
+  on: document.body.classList.contains('newyear'), t: 0, CX: 45, CZ: 41, GOLD: '#e8b23a', PAPER: ['#ffd257', '#ff5fae', '#5ac8ff', '#ffffff', '#a98bff'],
+  look: { fog: new THREE.Color('#1a1c46'), near: 40, far: 260, sky: new THREE.Color('#a7a4ee'), gnd: new THREE.Color('#6b4a5c'), hi: 1.6, sun: new THREE.Color('#ffd7a3'), si: 1.85 },
+  year() { const d = new Date(); return d.getFullYear() + (d.getMonth() > 5 ? 1 : 0); }, // from July on it is the coming year
+  init() {
+    if (!this.on) return; const s = Game.scene, g = this.g = new THREE.Group(); g.visible = false; this.still = matchMedia('(prefers-reduced-motion:reduce)').matches;
+    const solid = new THREE.Mesh(mergeGeo([...this.roof(), ...this.bar(), ...this.table()]), VC); solid.castShadow = solid.receiveShadow = true; g.add(solid);
+    g.add(this.sky(), this.city()); this.bulbs = this.lights().map(L => { const m = new THREE.Mesh(mergeGeo(L), new THREE.MeshBasicMaterial({ vertexColors: true, fog: false })); g.add(m); return m; });
+    const foil = new THREE.MeshPhongMaterial({ vertexColors: true, shininess: 70, specular: '#fff0c4', emissive: '#2a1400' }); foil.onBeforeCompile = h => { h.fragmentShader = h.fragmentShader.replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance += diffuseColor.rgb * .5;'); }; this.nums = new THREE.Mesh(mergeGeo(this.numerals(String(this.year()))), foil); this.nums.castShadow = true; g.add(this.nums);
+    const shine = new THREE.MeshPhongMaterial({ vertexColors: true, shininess: 90, specular: '#ffffff', emissive: '#1a1426' }); this.floats = [[40.7, 37.6, 0], [49.7, 36.9, 2], [51.9, 40.2, 4], [38.2, 40.4, 1]].map(([x, z, k]) => { const m = new THREE.Mesh(mergeGeo(this.balloons(k)), shine); m.position.set(x, 0, z); m.castShadow = true; g.add(m); return m; });
+    this.glow = canvasTex(64, 64, x => { const r = x.createRadialGradient(32, 32, 0, 32, 32, 32); r.addColorStop(0, 'rgba(255,255,255,1)'); r.addColorStop(.3, 'rgba(255,255,255,.35)'); r.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = r; x.fillRect(0, 0, 64, 64); }, false);
+    for (const [x, y, z, k, o] of [[42.6, 2.2, 34.6, 4.6, .34], [47.4, 2.2, 34.6, 4.6, .34], [48.4, 1.5, 38, 1.6, .22]]) { const p = new THREE.Sprite(new THREE.SpriteMaterial({ map: this.glow, color: '#ffb765', opacity: o, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, fog: false })); p.position.set(x, y, z); p.scale.setScalar(k); g.add(p); }
+    this.confetti(g); this.rockets(g);
+    // the night light, and the yard put away, only while the lobby itself is being drawn
+    const L = this.look, F = s.fog, S = Game.sun, k = {}; s.onBeforeRender = () => { if (!(this.lit = Game.state === 'menu')) return; Object.assign(k, { f: F.color.getHex(), n: F.near, r: F.far, s: SKYL.color.getHex(), g: SKYL.groundColor.getHex(), i: SKYL.intensity, u: S.color.getHex(), v: S.intensity, m: Maps.depot, d: Maps.depot && Maps.depot.visible }); F.color.copy(L.fog); F.near = L.near; F.far = L.far; SKYL.color.copy(L.sky); SKYL.groundColor.copy(L.gnd); SKYL.intensity = L.hi + this.flash; S.color.copy(L.sun); S.intensity = L.si; if (k.m) k.m.visible = false; };
+    s.onAfterRender = () => { if (!this.lit) return; F.color.setHex(k.f); F.near = k.n; F.far = k.r; SKYL.color.setHex(k.s); SKYL.groundColor.setHex(k.g); SKYL.intensity = k.i; S.color.setHex(k.u); S.intensity = k.v; if (k.m) k.m.visible = k.d; };
+    s.add(g); const tick = Game.tick; Game.tick = function (dt) { Season.tick(dt); return tick.call(this, dt); };
+  },
+  flash: 0,
+  tick(dt) {
+    const on = this.g.visible = Game.state === 'menu'; if (!on || this.still) return; this.t += dt; const t = this.t, M = this.m4 ||= new THREE.Matrix4(), q = this.q ||= new THREE.Quaternion(), e = this.e ||= new THREE.Euler(), p = this.p ||= new THREE.Vector3(), one = this.o1 ||= new THREE.Vector3(1, 1, 1);
+    this.fall.forEach((f, i) => { if ((f.y -= f.v * dt) < .03) { f.y = 7; f.x = rand(37, 53); } p.set(f.x + Math.sin(t * f.w + f.a) * .25, f.y, f.z); M.compose(p, q.setFromEuler(e.set(t * f.s + f.a, f.a, t * f.s * .7)), one); this.flakes.setMatrixAt(i, M); }); this.flakes.instanceMatrix.needsUpdate = true;
+    this.bulbs.forEach((b, i) => b.material.color.setScalar(.72 + .28 * Math.sin(t * 1.9 + i * TAU / 3))); this.floats.forEach((m, i) => { m.rotation.z = Math.sin(t * .7 + i * 2) * .03; m.rotation.x = Math.sin(t * .55 + i) * .025; });
+    const U = this.U, B = U.uB.value; U.uT.value = t; this.flash = 0; B.forEach((b, i) => { const a = t - b.w; if (a > 3.4) this.launch(i, t + rand(.1, 1.7)); else if (a > .8) this.flash += .5 * Math.exp(-(a - .8) * 5); }); this.flash = Math.min(.6, this.flash);
+  },
+  /* fireworks: one set of points for all of them. Each point knows its rocket (aI) and its way out (aD); the shader does the flying */
+  N: 7, P: 150, launch(i, w) { const b = this.U.uB.value[i], c = this.U.uC.value, C = [['#ffd257', '#fff3c0'], ['#ff4fae', '#ffd257'], ['#4fc3ff', '#ffffff'], ['#a06bff', '#ff8ad0'], ['#5dffb0', '#ffe27a'], ['#ff6a3c', '#ffd257']][Math.floor(rand(6))]; const side = i % 2 ? 1 : -1; b.set(this.CX + side * rand(3, 19), rand(5.2, 10.5), rand(-14, 4), w); c[i * 2].set(C[0]); c[i * 2 + 1].set(C[1]); },
+  rockets(g) {
+    const n = this.N * this.P, D = new Float32Array(n * 3), I = new Float32Array(n * 2); for (let i = 0; i < n; i++) { const k = i % this.P, trail = k < 14, y = 1 - 2 * (k + .5) / this.P, a = k * 2.39996, r = Math.sqrt(1 - y * y), b = Math.floor(i / this.P), v = b % 3 === 2 && k % 2 ? .55 : rand(.9, 1); D.set(trail ? [0, -k * .045, 0] : [Math.cos(a) * r * v, y * v, Math.sin(a) * r * v], i * 3); I.set([b, trail ? 0 : rand(.5, 1)], i * 2); }
+    const G = new THREE.BufferGeometry(); G.setAttribute('position', new THREE.BufferAttribute(D, 3)); G.setAttribute('aI', new THREE.BufferAttribute(I, 2)); this.U = { uT: { value: 0 }, uB: { value: row(this.N, () => new THREE.Vector4()) }, uC: { value: row(this.N * 2, () => new THREE.Color()) }, uM: { value: this.glow }, uH: { value: 700 } }; for (let i = 0; i < this.N; i++) this.launch(i, this.still ? -1.3 - i * .12 : i * .55 - 1.4);
+    const m = new THREE.ShaderMaterial({ uniforms: this.U, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, vertexShader: `uniform float uT, uH; uniform vec4 uB[${this.N}]; uniform vec3 uC[${this.N * 2}]; attribute vec2 aI; varying vec4 vC;
+void main() { int i = int(aI.x + .5); vec4 b = uB[i]; float t = uT - b.w, s = 0.; vec3 p = b.xyz; vC = vec4(0.);
+  if (aI.y == 0.) { float k = (t + position.y) / .8; if (k > 0. && t < .8 && t > 0.) { p.y = mix(0., b.y, 1. - (1. - k) * (1. - k)); vC = vec4(1., .8, .45, .7); s = .16; } }
+  else if (t > .8) { float a = t - .8, k = 1. - exp(-a * 2.6); p += position * 3.6 * k; p.y -= a * a * .42; float f = clamp(1. - a / (2.5 * aI.y), 0., 1.); vec3 c = mix(uC[i * 2], uC[i * 2 + 1], step(.75, aI.y)); vC = vec4(mix(c, vec3(1.), exp(-a * 7.)), f * f * clamp(a * 4., .08, 1.) * (a > 1. ? .65 + .35 * sin(uT * 38. + aI.y * 90.) : 1.)); s = .52 * (.5 + .5 * f); }
+  vec4 v = modelViewMatrix * vec4(p, 1.); gl_Position = projectionMatrix * v; gl_PointSize = s <= 0. ? 0. : max(1.5, s * uH * projectionMatrix[1][1] / -v.z); if (s <= 0.) gl_Position = vec4(2., 2., 2., 1.); }`,
+      fragmentShader: `uniform sampler2D uM; varying vec4 vC; void main() { float a = texture2D(uM, gl_PointCoord).a; gl_FragColor = vec4(vC.rgb * 3.2, a * vC.a);
+#include <tonemapping_fragment>
+#include <colorspace_fragment>
+}` }); const pts = this.fire = new THREE.Points(G, m); pts.frustumCulled = false; pts.renderOrder = 3; const z = new THREE.Vector2(); pts.onBeforeRender = r => { const T = r.getRenderTarget(); this.U.uH.value = (T ? T.height : r.getDrawingBufferSize(z).y) / 2; }; g.add(pts);
+  },
+  confetti(g) {
+    const n = TOUCH ? 170 : 260, m = this.flakes = new THREE.InstancedMesh(new THREE.PlaneGeometry(.05, .03), new THREE.MeshBasicMaterial({ side: THREE.DoubleSide, fog: false }), n), M = new THREE.Matrix4(), c = new THREE.Color(); m.frustumCulled = false;
+    this.fall = row(n, i => { m.setColorAt(i, c.set(this.PAPER[i % 5]).multiplyScalar(.85)); const f = { x: rand(37, 53), y: rand(7), z: rand(35, 44.2), v: rand(.35, .75), w: rand(.8, 1.8), a: rand(TAU), s: rand(1.5, 4) }; m.setMatrixAt(i, M.makeRotationFromEuler(new THREE.Euler(f.a, f.a, 0)).setPosition(f.x, f.y, f.z)); return f; }); g.add(m);
+  },
+  sky() {
+    const m = new THREE.Mesh(new THREE.SphereGeometry(230, 40, 24), new THREE.MeshBasicMaterial({ side: THREE.BackSide, fog: false, depthWrite: false, map: canvasTex(2048, 1024, (x, w, h) => {
+      const q = x.createLinearGradient(0, 0, 0, h * .53); q.addColorStop(0, '#070920'); q.addColorStop(.55, '#151745'); q.addColorStop(.84, '#3a2a6c'); q.addColorStop(.96, '#8a4a86'); q.addColorStop(1, '#d98a78'); x.fillStyle = q; x.fillRect(0, 0, w, h);
+      for (let i = 0; i < 700; i++) { x.fillStyle = `rgba(255,255,255,${rand(.2, .85)})`; const k = rand(.6, 2); x.fillRect(rand(w), rand(h * .44), k, k); } x.fillStyle = '#f7ecd0'; x.beginPath(); x.arc(w * .13, h * .32, 17, 0, TAU); x.fill(); x.fillStyle = '#0b0c22'; x.fillRect(0, h * .52, w, h);
+    }, false) })); m.position.set(this.CX, 0, this.CZ); m.renderOrder = -5; return m;
+  },
+  city() { // two rings of towers with lit windows, drawn on the inside of a wide drum
+    const tex = canvasTex(4096, 512, (x, w, h) => { x.clearRect(0, 0, w, h); for (const [c, lo, hi, a, b] of [['#23214f', 170, 420, 34, 84], ['#12132f', 90, 290, 46, 120]]) for (let i = 0; i < w;) { const bw = Math.floor(rand(a, b)), t = rand(lo, hi), top = h - t; x.fillStyle = c; x.fillRect(i, top, bw + 1, t); if (Math.random() < .3) { x.fillRect(i + bw * .2, top - 16, bw * .6, 18); x.fillRect(i + bw / 2 - 1, top - 48, 3, 36); x.fillStyle = '#ff5a5a'; x.fillRect(i + bw / 2 - 2, top - 50, 5, 5); } const tint = ['#ffd58a', '#ffe9bd', '#9fd0ff'][Math.floor(rand(3))], lit = rand(.22, .5); for (let y = top + 8; y < h - 6; y += 11) for (let u = i + 5; u < i + bw - 7; u += 9) if (Math.random() < lit) { x.globalAlpha = rand(.35, 1); x.fillStyle = tint; x.fillRect(u, y, 5, 6); } x.globalAlpha = 1; i += bw + (Math.random() < .2 ? rand(6, 20) : 0); } }, false);
+    const m = new THREE.Mesh(new THREE.CylinderGeometry(90, 90, 23, 64, 1, true), new THREE.MeshBasicMaterial({ map: tex, side: THREE.BackSide, transparent: true, alphaTest: .4, fog: false })); m.position.set(this.CX, 8.5, this.CZ); m.renderOrder = -4; return m;
+  },
+  roof() {
+    const L = [], x0 = 35, x1 = 55, z0 = 33, z1 = 49; for (let z = z0, k = 0; z < z1; z += .5, k++) { const o = (k % 3) * 1.3; for (let x = x0 - o; x < x1; x += 4) { const a = Math.max(x, x0), b = Math.min(x + 4, x1); if (b - a > .1) L.push(Bx(b - a - .02, .08, .48, (a + b) / 2, -.01, z + .25, ['#5a3f36', '#644639', '#503731', '#5e4238'][(k * 7 + Math.floor(x - x0 + 9)) % 4], 0, 0, 0, .008)); } } L.push(Bx(x1 - x0 + .6, .4, z1 - z0 + .6, 45, -.26, 41, '#1c1826', 0, 0, 0, .02));
+    const rail = (x, z, len, ry) => { L.push(Bx(len, .42, .26, x, .2, z, '#2b2740', 0, ry, 0, .02), Bx(len, .07, .34, x, .44, z, '#3a3554', 0, ry, 0, .02), Bx(len, .05, .07, x, 1.1, z, this.GOLD, 0, ry, 0, .015)); const n = Math.round(len / 1.25); for (let i = 0; i <= n; i++) { const d = -len / 2 + i * len / n; L.push(Cy(.022, .022, .66, x + Math.cos(ry) * d, .78, z - Math.sin(ry) * d, this.GOLD, 0, 0, 0, 8)); } }; rail(45, 33.2, 20, 0); rail(35.2, 41, 15.6, Math.PI / 2); rail(54.8, 41, 15.6, Math.PI / 2); rail(45, 48.8, 20, 0);
+    for (const [x, z] of this.POLES) L.push(Cy(.045, .06, 4.2, x, 2.1, z, '#2b2740', 0, 0, 0, 10), Sp(.09, x, 4.24, z, this.GOLD), Cy(.2, .24, .16, x, .1, z, '#1f1b2e', 0, 0, 0, 12));
+    for (let i = 0; i < (TOUCH ? 260 : 420); i++) L.push(place2(rand(36, 54), rand(34, 44.5), this.PAPER[i % 5])); return L;
+    function place2(x, z, c) { const g = Bx(.07, .006, .04, 0, 0, 0, c, 0, rand(TAU), 0, .001); g.translate(x, .036, z); return g; }
+  },
+  POLES: [[37, 34], [45, 33.9], [53, 34], [37, 43], [53, 43]],
+  bar() { // the long counter that carries the numerals
+    const L = [Bx(7.6, .78, .8, 45, .42, 35, '#221c36', 0, 0, 0, .03), Bx(7.8, .08, .96, 45, .85, 35, this.GOLD, 0, 0, 0, .02), Bx(7.62, .05, .82, 45, .1, 35, this.GOLD, 0, 0, 0, .01)]; for (let i = 0; i < 15; i++) L.push(Bx(.03, .6, .02, 41.5 + i * .5, .46, 35.41, i % 2 ? this.GOLD : '#4b3d78', 0, 0, 0, .004)); return L;
+  },
+  flute(x, y, z) { return [Cy(.035, .038, .008, x, y + .004, z, '#dfe8f7', 0, 0, 0, 10), Cy(.006, .006, .1, x, y + .055, z, '#dfe8f7', 0, 0, 0, 6), Cy(.032, .014, .13, x, y + .168, z, '#ffd76a', 0, 0, 0, 10), Cy(.034, .032, .035, x, y + .25, z, '#f3f7ff', 0, 0, 0, 10)]; },
+  bottle(x, y, z, a = 0) { const L = [Cy(.05, .05, .24, 0, .12, 0, '#1f4a33', 0, 0, 0, 12), Cy(.018, .05, .1, 0, .29, 0, '#1f4a33', 0, 0, 0, 12), Cy(.021, .024, .14, 0, .39, 0, this.GOLD, 0, 0, 0, 10), Cy(.052, .052, .09, 0, .12, 0, '#f6ecd2', 0, 0, 0, 12), Sp(.024, 0, .47, 0, '#e9d3a0')]; for (const g of L) { g.rotateZ(a); g.translate(x, y, z); } return L; },
+  table() {
+    const L = [], X = 48.35, Z = 38, Y = .98; L.push(Cy(.62, .62, .05, X, Y - .025, Z, '#f7f3ff', 0, 0, 0, 28), Cy(.63, .72, .5, X, Y - .29, Z, '#efe8ff', 0, 0, 0, 16), Cy(.05, .05, .7, X, .35, Z, '#2b2740', 0, 0, 0, 10), Cy(.34, .38, .05, X, .06, Z, '#2b2740', 0, 0, 0, 20)); const f = (x, y, z) => L.push(...this.flute(X + x, y, Z + z)); // a small tower of glasses
+    for (const [n, r, y] of [[6, .15, Y], [3, .075, Y + .272], [1, 0, Y + .544]]) for (let i = 0; i < n; i++) f(-.2 + Math.cos(i / n * TAU) * r, y, Math.sin(i / n * TAU) * r); L.push(Cy(.15, .12, .24, X + .27, Y + .12, Z + .02, '#cfd6e6', 0, 0, 0, 18), Cy(.156, .156, .025, X + .27, Y + .235, Z + .02, this.GOLD, 0, 0, 0, 18), ...this.bottle(X + .25, Y + .07, Z, -.22), ...this.bottle(X + .33, Y + .06, Z + .05, .25));
+    const hat = (x, y, z, c, d, a = 0) => { const q = [Cy(.004, .115, .3, 0, .15, 0, c, 0, 0, 0, 16), Cy(.045, .066, .05, 0, .165, 0, d, 0, 0, 0, 16), Cy(.1, .122, .04, 0, .03, 0, d, 0, 0, 0, 16), Sp(.035, 0, .31, 0, d)]; for (const g of q) { g.rotateZ(a); g.translate(x, y, z); L.push(g); } }; hat(X - .3, Y, Z + .36, '#5a3ae0', '#ffd257'); hat(42.1, .89, 35.2, '#ff4fae', '#ffffff'); hat(45, .89, 35.22, '#2fa8e0', '#ffd257'); hat(47.9, .89, 35.2, '#5a3ae0', '#ffd257'); hat(46.9, .03, 38.7, '#ff4fae', '#ffffff', 1.42);
+    for (const [x, a] of [[41.6, 0], [44.7, 0], [45.35, 0], [48.35, 0]]) L.push(...this.flute(x, .89, 35.25)); return L;
+  },
+  DIG: { 0: [[.5, 1], [.12, .8], [.06, .5], [.12, .2], [.5, 0], [.88, .2], [.94, .5], [.88, .8], [.5, 1]], 1: [[.25, .78], [.55, 1], [.55, .5], [.55, 0]], 2: [[.1, .76], [.24, .96], [.55, 1], [.86, .84], [.8, .56], [.48, .3], [.1, .02], [.5, .0], [.92, .02]], 3: [[.12, .88], [.5, 1], [.84, .8], [.72, .58], [.45, .53], [.78, .44], [.88, .2], [.5, 0], [.1, .12]], 4: [[.72, 0], [.72, .5], [.72, 1], [.4, .66], [.08, .3], [.5, .3], [.95, .3]], 5: [[.86, 1], [.5, 1], [.18, .98], [.14, .58], [.5, .64], [.86, .46], [.82, .14], [.48, 0], [.1, .12]], 6: [[.78, .95], [.4, .82], [.14, .5], [.12, .2], [.48, 0], [.86, .18], [.8, .46], [.46, .54], [.16, .36]], 7: [[.08, .98], [.5, 1], [.92, .98], [.7, .62], [.5, .3], [.38, 0]], 8: [[.5, .53], [.16, .74], [.5, 1], [.84, .74], [.5, .53], [.12, .24], [.5, 0], [.88, .24], [.5, .53]], 9: [[.84, .64], [.54, .46], [.2, .54], [.14, .82], [.52, 1], [.88, .8], [.86, .5], [.6, .18], [.22, .05]] },
+  numerals(Y) { // foil balloons: two to the left of you, two to the right
+    const L = [], X = [41.75, 43.2, 46.8, 48.25], v = new THREE.Vector3(); [...Y].forEach((d, i) => { const P = this.DIG[d].map(([x, y]) => v.clone().set(X[i] + (x - .5) * .98, 1.13 + y * 1.62, 35)), C = new THREE.CatmullRomCurve3(P, false, 'centripetal'), q = [new THREE.TubeGeometry(C, 54, .19, 12).toNonIndexed()]; for (const e of [P[0], P[P.length - 1]]) { const s = new THREE.SphereGeometry(.19, 14, 10).toNonIndexed(); s.translate(e.x, e.y, e.z); q.push(s); }
+      for (const g of q) L.push(tint(g, '#f0a81c')); }); return L;
+  },
+  balloons(k) {
+    const L = [Bx(.2, .16, .2, 0, .1, 0, this.GOLD, 0, 0, 0, .02)], C = ['#e8b23a', '#1c1a2c', '#e6e3f2', '#7a55e8', '#ff5fae', '#e8b23a', '#5ac8ff']; for (let i = 0; i < 7; i++) { const a = i / 6 * TAU + k, r = i === 6 ? 0 : .36, x = Math.cos(a) * r, z = Math.sin(a) * r, y = 2.15 + (i === 6 ? .52 : (i % 3) * .2), col = C[(i + k) % 7]; L.push(Sp(.235, x, y, z, col, 1, 1.18, 1), Cy(.008, .035, .05, x, y - .29, z, col, 0, 0, 0, 8)); const t = new THREE.Vector3(x, y - .3, z), b = new THREE.Vector3(0, .18, 0), d = t.clone().sub(b), g = Cy(.004, .004, d.length(), 0, 0, 0, '#d9c78f', 0, 0, 0, 4); g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.clone().normalize())); g.translate((t.x + b.x) / 2, (t.y + b.y) / 2, (t.z + b.z) / 2); L.push(g); } return L;
+  },
+  lights() { // warm strings from pole to pole, in three sets that brighten in turn
+    const S = [[], [], []]; let n = 0; const wire = (a, b, sag, k) => { for (let i = 1; i < k; i++) { const t = i / k; S[n % 3].push(Sp(.05, lerp(a[0], b[0], t), lerp(a[1], b[1], t) - Math.sin(t * Math.PI) * sag, lerp(a[2], b[2], t), n % 2 ? '#ffd98a' : '#fff0c8')); n++; } }, P = this.POLES.map(([x, z]) => [x, 4.15, z]);
+    wire(P[0], P[1], 1, 18); wire(P[1], P[2], 1, 18); wire(P[0], P[3], .7, 14); wire(P[2], P[4], .7, 14); wire([41.2, .74, 35.43], [48.8, .74, 35.43], .1, 24); return S;
+  },
+};

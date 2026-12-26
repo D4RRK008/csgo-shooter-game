@@ -19,7 +19,7 @@ Then go to http://localhost:8000. The first load needs an internet connection, b
 - Item packs with characters, weapon skins, banners and sprays. Packs cost Scrap, which is earned by playing and can't be bought
 - A Weapons menu, a Locker and a player profile
 - Touch controls for phones
-- A Christmas lobby and loading screen. To put them away, remove `class="xmas"` from `<body>` in `index.html`, and change `logo-christmas.webp` to `logo.webp` there
+- A New Year lobby (a rooftop party with fireworks) and loading screen. To put them away, remove `class="newyear"` from `<body>` in `index.html`, and change `logo-newyear.webp` to `logo.webp` there. The Christmas lobby is still in `js/xmas.js`: load it in place of `js/newyear.js`, with `class="xmas"` and `logo-christmas.webp`
 
 ## Accounts
 
@@ -80,5 +80,6 @@ The full list is in Settings.
 - `js/cloud.js`, `js/cloud-config.js`, `firestore.rules`: sign-up and log-in outside claude.ai
 - `js/review.js`: the owner's list of every item, to add, take out or delete (Packs, then All skins). Give a prize `wait: 1` to send it there first
 - `js/cloud-room.js`, `database.rules.json`: online rooms outside claude.ai
-- `js/xmas.js`: the Christmas lobby
+- `js/newyear.js`: the New Year lobby
+- `js/xmas.js`: the Christmas lobby (not loaded now)
 - `js/net.js`, `js/party.js`, `js/friends.js`: online matches and friends

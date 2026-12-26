@@ -29,7 +29,7 @@ Sculpted.looks.depths = (c, W, M) => {
   { const L = [paint(new THREE.SphereGeometry(1, 16, 10), B).scale(.074, .1, .026), paint(new THREE.TorusGeometry(1, .075, 6, 26), G).scale(.074, .1, .05), heart(.03, 0, .004, .03, PK)]; for (const g of L) X.push(g.translate(0, .265, .118)); }
   k.sides((s, n) => {
     k.arm(s, null, null, { off: 0, amp: 0, soft: .75 }); k.hand(s, B, c.skin, '#2a1040'); // fingerless gloves
-    M['fore' + n].push(done([...shell(W.f, -.232, .0, .002, .004, (i, j) => near(B, i * 3 + j, .08), { n: 18, rows: 6 }), ...[-.002, -.232].map(y => tube(row(21, i => sp(W.f, y, i * 18, .0065)), .003, S, { n: 4 })), ...shell(W.f, -.2, -.165, .006, .006, G, { n: 18 }), stick(ball(.012, PK).scale(1, 1, .5), W.f, -.182, s * 90, .014)], .45, .03));
+    M['fore' + n].push(done([...shell(W.f, -.268, .0, .002, .004, (i, j) => near(B, i * 3 + j, .08), { n: 18, rows: 7 }), ...[-.002, -.268].map(y => tube(row(21, i => sp(W.f, y, i * 18, .0065)), .003, S, { n: 4 })), ...shell(W.f, -.2, -.165, .006, .006, G, { n: 18 }), stick(ball(.012, PK).scale(1, 1, .5), W.f, -.182, s * 90, .014)], .45, .03));
     { const L = []; for (let i = 0; i < 5; i++) L.push(tube([sp(W.f, -.035 - i * .024, s * 72, .008), sp(W.f, -.047 - i * .024, s * 108, .008)], .0018, P, { n: 4 }), tube([sp(W.f, -.035 - i * .024, s * 108, .008), sp(W.f, -.047 - i * .024, s * 72, .008)], .0018, P, { n: 4 })); L.push(tube(curve(row(20, i => sp(W.a, -.215 + i * .0055, i * 40, .006)), 40), q => .0062 * (1 - .75 * Math.abs(q * 2 - 1)), '#5d3a92', { n: 6 })); M['fore' + n].push(done(L.slice(0, 10), .2, .02)); M['arm' + n].push(done(L.slice(10), .5, .01)); } // a small tentacle armlet
     // stockings with a laced band; brief over the hip
     k.leg(s, (i, j) => i < 9 || i > 16 ? near(B, i * 3 + j, .06) : c.skin, B, { off: 0, amp: 0, soft: .75, n: 20, rows: 20 });
@@ -54,7 +54,7 @@ Sculpted.looks.depths = (c, W, M) => {
     const v = hs(-62, .72, .05); for (let r = 0; r < 2; r++) for (let i = 0; i < 6; i++) { const a = (i + r * .5) / 6 * TAU, d = r ? .009 : .019; L.push(ball(.0125 - r * .002, r ? '#3a2450' : '#1c1428').scale(.6, 1, 1).translate(v.x - r * .008, v.y + Math.cos(a) * d, v.z + Math.sin(a) * d)); } L.push(ball(.0065, PK).translate(v.x - .016, v.y, v.z)); HL.push(...L); }
   for (const q of [...H.list, done(HL, .2, .04), done(marks, 0, .01)]) M.head.push(q.scale(1.07, 1.07, 1.07)); k.finish(.1);
 };
-CHARS.nerezza = { bg: '#1a0f2e', make: () => Object.assign(cloneCfg(DEFAULTS.female), { height: 1.04, skin: '#ecd9d8', face: 'smirk', eyes: '#d63c9c', hair: 'long', hairC: '#d5d8e6', shirt: 'depths', shirtC: '#1b1524', shirtC2: '#7a3cc0', pants: 'depths', pantsC: '#1b1524', shoesC: '#17121f', gloves: 'none', hat: 'none', hatC: '#1b1524', back: 'none', gun: '#8a2f9a' }) };
+CHARS.nerezza = { bg: '#1a0f2e', make: () => Object.assign(cloneCfg(DEFAULTS.female), { height: 1.04, skin: '#ecd9d8', face: 'smirk', eyes: '#d63c9c', hair: 'long', hairC: '#d5d8e6', shirt: 'depths', shirtC: '#1b1524', shirtC2: '#7a3cc0', pants: 'depths', pantsC: '#1b1524', shoesC: '#17121f', gloves: '#211a2c', hat: 'none', hatC: '#1b1524', back: 'none', gun: '#8a2f9a' }) };
 
 /* the tentacles on her back: one shape shared by everyone who wears her, moved in the shader */
 const Nerezza = {

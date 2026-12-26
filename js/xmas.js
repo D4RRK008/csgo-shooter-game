@@ -1,6 +1,6 @@
 /* Christmas in the lobby: snow, a decorated tree, lights and a dusk sky. Matches keep their normal look.
    To put it away after the holidays, remove class="xmas" from <body> in index.html. The loading screen goes back to plain red with it. */
-const Xmas = {
+const Season = {
   on: document.body.classList.contains('xmas'), t: 0, LIT: ['#ff4b3e', '#ffd257', '#4fd07a', '#5aa8ff'],
   look: { fog: new THREE.Color('#46568a'), near: 22, far: 120, sky: new THREE.Color('#a9bdf5'), gnd: new THREE.Color('#7d8cba'), hi: 1.75, sun: new THREE.Color('#ffdcb4'), si: 1.9 },
   init() {
@@ -17,7 +17,7 @@ const Xmas = {
     // the evening light is only in place while the lobby itself is being drawn, so matches and custom maps never see it
     const L = this.look, F = s.fog, S = Game.sun, k = {}; s.onBeforeRender = () => { if (!(this.lit = Game.state === 'menu')) return; Object.assign(k, { f: F.color.getHex(), n: F.near, r: F.far, s: SKYL.color.getHex(), g: SKYL.groundColor.getHex(), i: SKYL.intensity, u: S.color.getHex(), v: S.intensity }); F.color.copy(L.fog); F.near = L.near; F.far = L.far; SKYL.color.copy(L.sky); SKYL.groundColor.copy(L.gnd); SKYL.intensity = L.hi; S.color.copy(L.sun); S.intensity = L.si; };
     s.onAfterRender = () => { if (!this.lit) return; F.color.setHex(k.f); F.near = k.n; F.far = k.r; SKYL.color.setHex(k.s); SKYL.groundColor.setHex(k.g); SKYL.intensity = k.i; S.color.setHex(k.u); S.intensity = k.v; };
-    s.add(g); const tick = Game.tick; Game.tick = function (dt) { Xmas.tick(dt); return tick.call(this, dt); };
+    s.add(g); const tick = Game.tick; Game.tick = function (dt) { Season.tick(dt); return tick.call(this, dt); };
   },
   tick(dt) {
     const on = this.g.visible = Game.state === 'menu'; if (!on || this.still) return; this.t += dt; const t = this.t, p = this.flakes.geometry.attributes.position, a = p.array;
