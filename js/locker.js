@@ -5,7 +5,7 @@ const Bank = {
   async init() {
     if (!window.claude || !claude.use) return Cloud.start(); const slow = setTimeout(() => this.state === 'load' && this.set('slow'), 10000), dead = () => { clearTimeout(slow); this.write = false; this.set('off'); };
     try {
-      const [db, user] = await Promise.all([claude.use('db'), claude.use('user')]); if (!db || !user) return dead(); const uid = await user.id(); if (!uid || await user.can('data.write') === false) return dead(); this.connect(db, uid, await user.isOwner() === true, dead, slow);
+      const [db, user] = await Promise.all([claude.use('db'), claude.use('user')]); if (db) Review.connect(db, 'config'); if (!db || !user) return dead(); const uid = await user.id(); if (!uid || await user.can('data.write') === false) return dead(); this.connect(db, uid, await user.isOwner() === true, dead, slow);
     } catch (e) { dead(); }
   },
   connect(db, uid, boss, dead, slow) { // db: claude.ai's, or Firestore outside it

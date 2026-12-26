@@ -10,7 +10,7 @@ const STAMPS = {
 const UI = {
   screen: 'gate', cfg: null,
   cfgName() { return (Opt.name || 'You').slice(0, 16); },
-  show(s) { this.screen = s; for (const k of ['gate', 'menu', 'arms', 'locker', 'buy', 'pause', 'end', 'packs', 'profile', 'account', 'party', 'pass', 'kits']) $(k).hidden = k !== s; const play = Game.state === 'play' && !['end', 'menu', 'arms', 'locker', 'packs', 'profile', 'account', 'party', 'pass', 'kits'].includes(s); $('hud').hidden = !play; $('touch').hidden = !(TOUCH && play && !s); if (s === 'menu') { Game.menuYaw = 0; Lobby.draw(); } },
+  show(s) { this.screen = s; for (const k of ['gate', 'menu', 'arms', 'locker', 'buy', 'pause', 'end', 'packs', 'profile', 'account', 'party', 'pass', 'kits', 'review']) $(k).hidden = k !== s; const play = Game.state === 'play' && !['end', 'menu', 'arms', 'locker', 'packs', 'profile', 'account', 'party', 'pass', 'kits', 'review'].includes(s); $('hud').hidden = !play; $('touch').hidden = !(TOUCH && play && !s); if (s === 'menu') { Game.menuYaw = 0; Lobby.draw(); } },
   init() {
     const load = b => { const c = Object.assign(cloneCfg(DEFAULTS[b]), store.get('avatar', {})); c.paint = Object.assign(blankPaint(), c.paint); return freshLook(c); }; const s = store.get('avatar', null); this.cfg = load(s && s.body === 'female' ? 'female' : 'male'); this.fits = store.get('fits', []); Mine.keep();
     document.body.classList.toggle('touch', TOUCH); Game.init($('gl')); this.rebuild(); Game.camSnap = true; this.setup(); this.settings(); this.bind(); Xmas.init(); Net.init(); Bank.init();

@@ -35,6 +35,8 @@ To switch it on:
 
 To give your own account every item, sign up in the game and copy your User UID from **Authentication**, then **Users**. In Firestore, at the top level (not inside `data`), start a collection called `owners` and add an empty document with that UID as its ID.
 
+The same owner account can add or delete new skins inside the game: open **Packs**, then **New skins**. This needs the newest `firestore.rules` to be published.
+
 Each player can only read and change their own save. Progress is counted in the player's browser, so a determined player could still cheat on their own account.
 
 ## Online matches and friends
@@ -76,6 +78,7 @@ The full list is in Settings.
 - `js/body.js`, `js/avatar.js`: characters
 - `js/account.js`: saving progress to an account
 - `js/cloud.js`, `js/cloud-config.js`, `firestore.rules`: sign-up and log-in outside claude.ai
+- `js/review.js`: new skins wait here until the owner adds or deletes them (Packs, then New skins). Give a prize `wait: 1` to send it there first
 - `js/cloud-room.js`, `database.rules.json`: online rooms outside claude.ai
 - `js/xmas.js`: the Christmas lobby
 - `js/net.js`, `js/party.js`, `js/friends.js`: online matches and friends

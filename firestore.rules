@@ -19,6 +19,12 @@ service cloud.firestore {
     match /owners/{uid} {
       allow get: if request.auth != null && request.auth.uid == uid;
     }
+    // Which new skins the owner has added or deleted. Everyone can read it, and only an owner can change it.
+    match /game/{name} {
+      allow read: if true;
+      allow create, update: if name == 'skins' && request.auth != null && exists(/databases/$(database)/documents/owners/$(request.auth.uid))
+        && request.resource.data.keys().hasOnly(['s']) && request.resource.data.s is map && request.resource.data.s.size() <= 2000;
+    }
     // Everything else stays closed.
   }
 }

@@ -30,7 +30,7 @@ const Packs = {
   got: [], eq: {}, paid: 0, fw: 0, fu: 0, ch: 0, sel: '', set: 'main', pics: {}, shown: null, // fw, fu: free packs won and used. ch: chance of one after the next match
   load() { this.take(store.get('wheel', {})); },
   take(s) {
-    s = s || {}; if (Array.isArray(s.got) && s.got.includes('summer')) s = { ...s, fw: cNum(s.fw, 0, 1e5, 0) + 1 }; /* Summer Girl left the game: a free pack in return */ const L = Array.isArray(s.got) ? s.got.filter(id => PRIZES.some(p => p.id === id)) : [], n = k => Math.floor(cNum(s[k], 0, 1e5, 0)); this.got = [...new Set([...L, ...this.got])];
+    s = s || {}; if (Array.isArray(s.got) && s.got.includes('summer')) s = { ...s, fw: cNum(s.fw, 0, 1e5, 0) + 1 }; /* Summer Girl left the game: a free pack in return */ const L = Array.isArray(s.got) ? s.got.filter(id => PRIZES.some(p => p.id === id) || Review.all.some(p => p.id === id)) : [], n = k => Math.floor(cNum(s[k], 0, 1e5, 0)); this.got = [...new Set([...L, ...this.got])];
     this.paid = Math.max(this.paid, s.paid === undefined ? OLD.slice(0, new Set(L).size).reduce((a, b) => a + b, 0) : n('paid')); if (n('fw') > this.fw || !this.fw && n('ch') > this.ch) this.ch = Math.min(100, n('ch')); this.fw = Math.max(this.fw, n('fw')); this.fu = Math.max(this.fu, n('fu'));
     if (s.eq) { const c = cleanProf([s.eq.pfp, s.eq.banner, s.eq.title, s.eq.card, s.eq.spray]); for (const k in c) if (c[k] && Profile.can(k, c[k]) && this.eq[k] === undefined) this.eq[k] = c[k]; }
   },

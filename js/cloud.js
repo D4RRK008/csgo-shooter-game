@@ -12,7 +12,7 @@ const Cloud = {
   async start() {
     if (!this.able) return Bank.set('off'); this.live = true; this.draw();
     try {
-      await this.script('app'); await Promise.all([this.script('auth'), this.script('firestore'), this.script('database')]); const { emulators: em, ...conf } = CLOUD, app = firebase.initializeApp(conf); this.auth = app.auth(); this.db = app.firestore(); if (em) { this.auth.useEmulator(em.auth, { disableWarnings: true }); this.db.useEmulator(...em.store); } if (CLOUD.databaseURL) { this.live2 = app.database(); if (em) this.live2.useEmulator(...em.live); } // emulators: only for testing
+      await this.script('app'); await Promise.all([this.script('auth'), this.script('firestore'), this.script('database')]); const { emulators: em, ...conf } = CLOUD, app = firebase.initializeApp(conf); this.auth = app.auth(); this.db = app.firestore(); if (em) { this.auth.useEmulator(em.auth, { disableWarnings: true }); this.db.useEmulator(...em.store); } Review.connect(this.db, 'game'); if (CLOUD.databaseURL) { this.live2 = app.database(); if (em) this.live2.useEmulator(...em.live); } // emulators: only for testing
       this.auth.onAuthStateChanged(u => u ? this.enter(u) : this.user ? this.exit() : (Bank.set('off'), Account.fresh()));
     } catch (e) { this.down = true; Bank.set('off'); this.say("Accounts can't be reached right now. You can still play as a guest."); Account.fresh(); }
   },
