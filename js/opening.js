@@ -1,4 +1,4 @@
-/* The full-screen pack opening: a case drops in, its locks release, light in the item's rarity colour leaks out, then it blows open. */
+/* The full-screen crate opening: a crate drops in, its locks release, light in the item's rarity colour leaks out, then it blows open. */
 const Opening = {
   on: false, t: 0, CH: { Common: .7, Uncommon: .8, Rare: .9, Epic: 1.25, Legendary: 1.7, Mythic: 1.7 }, LOCKS: [.95, 1.3, 1.65], LEAK: 2,
   glow(rays) { // soft light pictures, drawn once
@@ -35,7 +35,7 @@ const Opening = {
   stop() { if (!this.on) return; this.on = false; this.clear(); $('popen').hidden = true; document.body.classList.remove('opening'); },
   reveal() {
     this.done = true; this.hit(); const p = this.p, again = !this.re && Packs.left.length && (Packs.free || Bank.balance >= PACK); $('poskip').hidden = true; $('popen').classList.add('open');
-    $('poinfo').innerHTML = `<span class="rar">${p.r}</span><b>${esc(p.n)}</b><p>${esc(p.d)}</p><div>${Packs.equip(p)}${again ? `<button data-po="again">${Packs.free ? 'Open free pack' : `Open another for ${PACK}`}</button>` : ''}<button data-po="ok">Continue</button></div>`; $('poinfo').querySelector('[data-po=ok]').focus({ preventScroll: true });
+    $('poinfo').innerHTML = `<span class="rar">${p.r}</span><b>${esc(p.n)}</b><p>${esc(p.d)}</p><div>${Packs.equip(p)}${again ? `<button data-po="again">${Packs.free ? 'Open free crate' : `Open another for ${PACK}`}</button>` : ''}<button data-po="ok">Continue</button></div>`; $('poinfo').querySelector('[data-po=ok]').focus({ preventScroll: true });
   },
   spark(n, f) { for (let k = 0; k < n; k++) { const i = this.n = (this.n + 1) % this.N; f(i, i * 3); } },
   frame(dt) {

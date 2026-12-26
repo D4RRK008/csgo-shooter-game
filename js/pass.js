@@ -6,7 +6,7 @@ const Pass = {
   earn(S, sc) { // after a match, before the new stats are stored
     const was = cNum(S.bp, 0, 1e9, 0), xp = was + sc, a = this.tier(was), b = this.tier(xp), n = this.tiers.length; return { xp, html: a >= n ? '' : `<p class="earned${b > a ? ' pack' : ''}">+${sc} battle pass XP. ${b > a ? `You reached tier ${b}! Claim your reward in the lobby.` : `${this.STEP - xp % this.STEP} XP to tier ${b + 1}.`}</p>` };
   },
-  pic(p, big) { // characters are framed closer here than on the packs screen
+  pic(p, big) { // characters are framed closer here than on the crates screen
     if (p.k !== 'char') return Packs.pic(p, big); const id = p.id + (big ? 'B' : ''), P = this.pics ||= {}; if (P[id]) return P[id]; const a = buildAvatar(CHARS[p.id].make()); a.root.rotation.y = Math.PI - .4; poseAvatar(a, 0, { speed: 0, idle: true }); const u = big ? Pics.render(a.root, 840, 620, 3.75, 1.06, CHARS[p.id].bg) : Pics.render(a.root, 248, 156, 1.35, 1.5, CHARS[p.id].bg); a.dispose(); return P[id] = u;
   },
   show() { const n = document.querySelector('#bptrack [aria-pressed=true]'); if (n) n.scrollIntoView({ inline: 'center', block: 'nearest' }); },

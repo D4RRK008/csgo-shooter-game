@@ -16,13 +16,13 @@ Object.assign(PFPS, {
   raider: svgURI('viewBox="0 0 96 96"><path fill="#e0672b" d="M0 0h96v96H0z"/><path fill="#8f3212" d="M96 0v96H0z"/><path fill="#1f1210" d="M20 40c0-18 12-28 28-28s28 10 28 28v18c0 16-12 28-28 28S20 74 20 58z"/><path fill="#eebb96" d="M27 38h42v14H27z"/><path fill="#1f1210" d="M32 41h12v6H32zM52 41h12v6H52z"/>'),
 });
 Object.assign(TITLES, { recruit: 'Recruit', sharp: 'Sharpshooter', legend: 'Depot legend' });
-// how each item is unlocked: free, a stat to reach, or found in a pack
+// how each item is unlocked: free, a stat to reach, or bought with a bundle
 const NEED = { yard: 0, hazard: 0, warden: 0, raider: 0, recruit: 0, frost: ['m', 10, 'matches played'], scope: ['k', 25, 'kills'], crown: ['w', 5, 'wins'], bones: ['k', 100, 'kills'], sharp: ['k', 50, 'kills'], legend: ['w', 20, 'wins'] };
 const PKIND = [['banner', 'Banners', BANNERS, 'Behind your name in the lobby and on this screen'], ['card', 'Calling cards', CARDS, 'Shown to players you kill online'], ['pfp', 'Pictures', PFPS, 'Your profile picture'], ['spray', 'Sprays', SPRAYS, () => `${TOUCH ? 'Tap the spray button' : 'Press T'} near a wall in a match`], ['title', 'Titles', TITLES, 'Shown under your name']];
 const PNAME = { yard: 'Depot 18', frost: 'Cold Front', hazard: 'Hazard', scope: 'Glass Eye', crown: 'Top Dog', bones: 'Crossbones', molten: 'Magma', warden: 'Warden', raider: 'Raider' };
 const Profile = {
   tab: 'banner', get stats() { return store.get('stats', { m: 0, w: 0, k: 0, d: 0 }); },
-  need(k, id) { if (Bank.owner) return null; if (k === 'card' && id === 'molten') return Packs.has('lava') ? null : 'Get the Magma Rook 74 from a pack'; if (PRIZES.some(p => p.id === id && p.k === k)) return Packs.has(id) ? null : setOf(PRIZES.find(p => p.id === id && p.k === k)) === 'bp' ? 'From the battle pass' : 'Found in packs'; const n = NEED[id]; if (!n) return null; const v = this.stats[n[0]] || 0; return v >= n[1] ? null : `${v} of ${n[1]} ${n[2]}`; },
+  need(k, id) { if (Bank.owner) return null; if (k === 'card' && id === 'molten') return Packs.has('lava') ? null : 'Get the Magma Rook 74 from a crate'; if (PRIZES.some(p => p.id === id && p.k === k)) return Packs.has(id) ? null : setOf(PRIZES.find(p => p.id === id && p.k === k)) === 'bp' ? 'From the battle pass' : `Shop: ${Shop.of(PRIZES.find(p => p.id === id && p.k === k)).n}`; const n = NEED[id]; if (!n) return null; const v = this.stats[n[0]] || 0; return v >= n[1] ? null : `${v} of ${n[1]} ${n[2]}`; },
   can(k, id) { const L = PKIND.find(p => p[0] === k); return !!L && Object.hasOwn(L[2], id) && !this.need(k, id); },
   level() { const s = this.stats, xp = s.k * 10 + s.w * 50 + s.m * 25, n = Math.floor(Math.sqrt(xp / 60)), a = n * n * 60, b = (n + 1) * (n + 1) * 60; return { n: n + 1, xp: xp - a, of: b - a }; },
   open() { UI.show('profile'); this.sig = null; this.draw(); },
