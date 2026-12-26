@@ -42,7 +42,7 @@ const Cloud = {
   },
   erase() {
     const box = $('cldel'); if (box.hidden) { box.hidden = false; $('cldpass').focus(); return; } const pw = $('cldpass').value; if (!pw) return this.say('Enter your password to delete your account.');
-    this.run(async () => { const u = this.auth.currentUser; await u.reauthenticateWithCredential(firebase.auth.EmailAuthProvider.credential(u.email, pw)); clearTimeout(Account.tm); Bank.write = false; try { const s = await this.db.collection('data/users/' + u.uid).get(), b = this.db.batch(); s.docs.forEach(d => b.delete(d.ref)); await b.commit(); await u.delete(); } catch (e) { Bank.write = true; throw e; } });
+    this.run(async () => { const u = this.auth.currentUser; await u.reauthenticateWithCredential(firebase.auth.EmailAuthProvider.credential(u.email, pw)); clearTimeout(Account.tm); Bank.write = false; try { const s = await this.db.collection('data/users/' + u.uid).get(), b = this.db.batch(); s.docs.forEach(d => b.delete(d.ref)); await b.commit(); try { await this.db.doc('ranks/' + u.uid).delete(); } catch (e) { } await u.delete(); } catch (e) { Bank.write = true; throw e; } });
   },
   draw() {
     const inn = !!this.user, up = this.mode === 'up', show = this.live && !this.down; $('clform').hidden = !show || inn; $('clin').hidden = !show || !inn; $('clmsg').hidden = !this.live; if (!this.live) return;

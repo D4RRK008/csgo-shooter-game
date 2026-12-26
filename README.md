@@ -16,7 +16,8 @@ Then go to http://localhost:8000. The first load needs an internet connection, b
 
 - Bomb defusal, team deathmatch, Frontline, Domination, Hardpoint, Kill confirmed, Gun game and One shot one kill against bots, from easy to brutal
 - Ten weapons with aim down sights, reload and inspect animations
-- Weapon crates that only hold weapon skins, and a shop with skin bundles: a character with matching weapons, cards and banners. Both cost Scrap, which is earned by playing and can't be bought
+- Ranked play with two separate ladders, one for Defuse and one for Arcade, from Bronze to Legend, and a Top 100 leaderboard. Outside claude.ai the leaderboard needs the newest `firestore.rules` to be published
+- Lucky draws of ten items with no repeats, where each pull costs more and the tenth always finishes the set, and a shop with skin bundles and single items. Both cost Scrap, which is earned by playing and can't be bought
 - A Weapons menu, a Locker and a player profile
 - Touch controls for phones
 - A New Year lobby (a rooftop party with fireworks) and loading screen. To put them away, remove `class="newyear"` from `<body>` in `index.html`. The Christmas lobby is still in `js/xmas.js`: load it in place of `js/newyear.js`, with `class="xmas"`
@@ -35,7 +36,7 @@ To switch it on:
 
 To give your own account every item, sign up in the game and copy your User UID from **Authentication**, then **Users**. In Firestore, at the top level (not inside `data`), start a collection called `owners` and add an empty document with that UID as its ID.
 
-The same owner account can sort every skin inside the game: open **Crates**, then **All skins**. Take out keeps it for players who already have it, Delete removes it for everyone, and both can be undone. New skins are only in the owner's Locker until they are added. This needs the newest `firestore.rules` to be published.
+The same owner account can sort every skin inside the game: open **Draws**, then **All skins**. Take out keeps it for players who already have it, Delete removes it for everyone, and both can be undone. New skins are only in the owner's Locker until they are added. This needs the newest `firestore.rules` to be published.
 
 Each player can only read and change their own save. Progress is counted in the player's browser, so a determined player could still cheat on their own account.
 
@@ -74,12 +75,13 @@ The full list is in Settings.
 - `css/game.css`: all styling
 - `js/game.js`: match rules, movement, shooting and bots
 - `js/weapons.js`, `js/models.js`: weapon stats and shapes
-- `js/packs.js`, `js/fx.js`, `js/finishes.js`: weapon crates, every item and weapon skins
-- `js/shop.js`: the shop, what is in each bundle, prices, and crate odds
+- `js/packs.js`, `js/fx.js`, `js/finishes.js`: draws and their prices and chances, every item and weapon skins
+- `js/shop.js`: the shop, what is in each bundle, and prices
 - `js/body.js`, `js/avatar.js`: characters
 - `js/account.js`: saving progress to an account
 - `js/cloud.js`, `js/cloud-config.js`, `firestore.rules`: sign-up and log-in outside claude.ai
-- `js/review.js`: the owner's list of every item, to add, take out or delete (Crates, then All skins). Give a prize `wait: 1` to send it there first
+- `js/ranked.js`: both ranked ladders, their ranks, points and emblems
+- `js/review.js`: the owner's list of every item, to add, take out or delete (Draws, then All skins). Give a prize `wait: 1` to send it there first
 - `js/cloud-room.js`, `database.rules.json`: online rooms outside claude.ai
 - `js/newyear.js`: the New Year lobby
 - `js/xmas.js`: the Christmas lobby (not loaded now)

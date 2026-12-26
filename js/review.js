@@ -1,5 +1,5 @@
-/* Every crate, shop and battle pass item, for the game's owner to sort: in the game, waiting, taken out or deleted.
-   add  in the crates, the shop or the battle pass for everyone
+/* Every draw, shop and battle pass item, for the game's owner to sort: in the game, waiting, taken out or deleted.
+   add  in the draws, the shop or the battle pass for everyone
    wait new, made with wait: 1. Nobody has it but the owner, who can already use it from the Locker
    out  taken out: nobody new can get it, players who have it keep it, and the owner still has it
    del  gone for everyone
@@ -17,17 +17,17 @@ const Review = {
   strip() { if (this.ready) for (const p of this.of('del')) if (this.on(p)) this.off(p); }, // nobody goes on wearing a deleted item
   apply(s) {
     this.s = this.clean(s); store.set('newskins', this.s); const moved = this.fit(); this.strip();
-    if (moved) { const q = PRIZES.find(p => p.id === Packs.sel); if (!q || q.off) Packs.sel = ''; if (!PRIZES.some(p => p.id === Packs.shown)) Packs.shown = null; if (Bank.owner && Bank.walletOk) Packs.all(); Packs.draw(); Pass.badge(); Pass.draw(); Locker.fill(); Armory.draw(); Profile.draw(); } this.draw();
+    if (moved) { const q = PRIZES.find(p => p.id === Packs.sel); if (!q || q.off) Packs.sel = ''; if (Bank.owner && Bank.walletOk) Packs.all(); Packs.draw(); Pass.badge(); Pass.draw(); Locker.fill(); Armory.draw(); Profile.draw(); } this.draw();
   },
   connect(db, path) { // everyone follows the owner's choices, signed in or not
     if (this.db) return; this.db = db; this.path = path;
     try { db.collection(path).onSnapshot(q => { const d = q.docs.find(d => d.id === 'skins'); if (!d && q.metadata && q.metadata.fromCache) return; this.ready = true; this.err = ''; this.apply(d ? (d.data() || {}).s : {}); }, e => { this.ready = false; this.err = this.why(e); this.draw(); }); } catch (e) { this.err = this.why(e); }
   },
   why(e) { return Cloud.live && e && e.code === 'permission-denied' ? 'Firebase is refusing this. Publish the newest rules from firestore.rules in your Firebase console, then reload the page.' : "Can't reach the saved list right now. Check your internet and reload the page."; },
-  where: p => setOf(p) === 'bp' ? 'battle pass' : crate(p) ? setOf(p) === 'x' ? 'Christmas CUMMANDERS crate' : 'weapon crate' : `shop (${Shop.of(p).n})`,
+  where: p => setOf(p) === 'bp' ? 'battle pass' : drawOf(p) ? `${drawOf(p).n} draw` : `shop (${Shop.of(p).solo ? Shop.TABS[Shop.of(p).set] : Shop.of(p).n})`,
   async set(p, v) { // v: 'add', 'out' or 'del'
     if (this.busy || !Bank.owner || !this.db) return; const was = this.at(p); this.msg = '';
-    if (was === 'add' && (setOf(p) === 'bp' || crate(p)) && this.of('add').filter(q => setOf(q) === setOf(p) && crate(q) === crate(p)).length < 2) { this.sure = ''; this.msg = `${p.n} is the last item in the ${this.where(p)}. Add another one there first.`; return this.draw(); }
+    if (was === 'add' && setOf(p) === 'bp' && this.of('add').filter(q => setOf(q) === 'bp').length < 2) { this.sure = ''; this.msg = `${p.n} is the last item in the ${this.where(p)}. Add another one there first.`; return this.draw(); }
     if (v === 'del' && was !== 'wait' && this.sure !== p.id) { this.sure = p.id; this.msg = 'This takes it away from every player who has it. Press again to delete it.'; return this.draw(); }
     this.sure = ''; this.busy = true; const L = this.list(), i = L.indexOf(p); this.draw();
     try {
@@ -42,7 +42,6 @@ const Review = {
     UI.rebuild(); Account.touch();
   },
   wear(p) { const on = this.on(p); on ? this.off(p) : Packs.use(p.id); this.msg = on ? `${p.n} is off.` : ['gun', 'char'].includes(p.k) ? `${p.n} is on. It works in every match, and it is in your Locker.` : `${p.n} is on. It is in your Profile.`; this.draw(); },
-  odds(p) { const L = PRIZES.filter(q => !q.off && crate(q) && setOf(q) === setOf(p) && q !== p); return p.o / (L.reduce((a, q) => a + q.o, 0) + p.o) * 100; },
   list() { const O = ['Mythic', 'Legendary', 'Epic', 'Rare', 'Uncommon', 'Common']; return this.of(this.tab).filter(p => this.kind === 'all' || (['gun', 'char'].includes(p.k) ? p.k : 'more') === this.kind).sort((a, b) => O.indexOf(a.r) - O.indexOf(b.r)); }, // rarest first
   tag(p) { const a = this.at(p); return !Bank.owner || a === 'add' ? '' : a === 'wait' ? 'Not in the game yet' : 'Taken out'; },
   open() { if (!Bank.owner) return; this.msg = this.sure = ''; if (!this.of(this.tab).length) this.tab = 'add'; UI.show('review'); this.draw(); $('rvlist').scrollTop = 0; },
@@ -52,8 +51,8 @@ const Review = {
     $('rvshow').hidden = !p; $('rvnone').hidden = !!p; $('rvnone').textContent = this.of(this.tab).length ? 'None of these here.' : { wait: 'No new skins are waiting. The next ones made for the game show up here first.', add: 'Nothing is in the game right now.', out: 'Nothing here. Skins you take out show up here.', del: 'Nothing here. Skins you delete show up here, in case you change your mind.' }[this.tab];
     if (p) {
       const dis = this.busy || !this.ready ? 'disabled' : '', a = this.at(p), src = Packs.pic(p, true), del = `<button data-rv="del" class="${this.sure === p.id ? 'pri' : ''}" ${dis}>${this.sure === p.id ? 'Delete for everyone?' : 'Delete'}</button>`; $('rvshow').style.setProperty('--r', RCOL[p.r]);
-      $('rvpic').className = p.k; $('rvpic').alt = p.n; if ($('rvpic').getAttribute('src') !== src) $('rvpic').src = src; $('rvinfo').innerHTML = `<b>${esc(p.n)}</b><span class="rar">${p.r}</span><p>${esc(p.d)}</p><p class="note">${setOf(p) === 'bp' ? 'Battle pass' : crate(p) ? `${setOf(p) === 'x' ? 'Christmas crate' : 'Weapon crate'}, ${this.odds(p).toFixed(2)}% chance${Shop.of(p).solo ? '' : `. Shop: ${esc(Shop.of(p).n)}`}` : `Shop: ${esc(Shop.of(p).n)}`}</p>`;
-      $('rvact').innerHTML = (a === 'add' ? `<button data-rv="out" ${dis}>Take out</button>${del}` : a === 'del' ? `<button class="pri" data-rv="add" ${dis}>Add back</button>` : `<button class="pri" data-rv="add" ${dis}>${a === 'wait' ? 'Add to the game' : 'Add back'}</button>${del}`) + (a !== 'del' && p.k !== 'scrap' ? `<button data-rw="1">${this.on(p) ? 'Take off' : p.k === 'char' ? 'Wear' : 'Equip'}</button>` : '') + (matchMedia('(prefers-reduced-motion:reduce)').matches ? '' : '<button data-ro="1">See it open</button>');
+      $('rvpic').className = p.k; $('rvpic').alt = p.n; if ($('rvpic').getAttribute('src') !== src) $('rvpic').src = src; $('rvinfo').innerHTML = `<b>${esc(p.n)}</b><span class="rar">${p.r}</span><p>${esc(p.d)}</p><p class="note">${setOf(p) === 'bp' ? 'Battle pass' : drawOf(p) ? `Draw: ${drawOf(p).n}, ${Packs.odds(p, true).toFixed(2)}% on the first pull` : `Shop: ${esc(Shop.of(p).solo ? Shop.TABS[Shop.of(p).set] : Shop.of(p).n)}`}</p>`;
+      $('rvact').innerHTML = (a === 'add' ? `<button data-rv="out" ${dis}>Take out</button>${del}` : a === 'del' ? `<button class="pri" data-rv="add" ${dis}>Add back</button>` : `<button class="pri" data-rv="add" ${dis}>${a === 'wait' ? 'Add to the game' : 'Add back'}</button>${del}`) + (a !== 'del' && p.k !== 'scrap' ? `<button data-rw="1">${this.on(p) ? 'Take off' : p.k === 'char' ? 'Wear' : 'Equip'}</button>` : '') + (matchMedia('(prefers-reduced-motion:reduce)').matches ? '' : '<button data-ro="1">See the reveal</button>');
     }
     const box = $('rvlist'), y = box.scrollTop; box.innerHTML = L.map(q => `<li><button data-rs="${q.id}" aria-pressed="${q === p}" style="--r:${RCOL[q.r]}"><img alt="" data-rp="${q.id}" class="${q.k}" ${(Pass.pics || {})[q.id] ? `src="${Pass.pics[q.id]}"` : ''}><b>${esc(q.n)}</b><span>${q.r}</span></button></li>`).join(''); box.scrollTop = y;
     $('rvmsg').textContent = this.err || (!this.ready ? 'Loading your choices.' : this.msg); clearTimeout(this.pt); this.paint();

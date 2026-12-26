@@ -9,7 +9,7 @@ const Account = {
     const was = store.get('uid', null); if (was ? was !== uid : full) this.wipe(); store.set('uid', uid);
   },
   wipe() {
-    UI.cfg = Object.assign(cloneCfg(DEFAULTS.male), { paint: blankPaint(), guns: {} }); UI.fits = []; Mine.guns = []; Mine.w = { char: '@male' }; Opt.name = ''; Object.assign(Packs, { got: [], eq: {}, paid: 0, fw: 0, fu: 0, ch: 0, shown: null }); Bank.local.earned = 0; Bank.saveLocal(); Friends.clear(); store.set('fits', []); store.set('gunsaves', []); store.set('worn', Mine.w); store.set('stats', this.zero()); store.set('sent', this.zero()); store.set('lookAt', 0); store.set('wheel', Packs.data); store.set('opt', Opt); UI.rebuild();
+    UI.cfg = Object.assign(cloneCfg(DEFAULTS.male), { paint: blankPaint(), guns: {} }); UI.fits = []; Mine.guns = []; Mine.w = { char: '@male' }; Opt.name = ''; Object.assign(Packs, { got: [], eq: {}, paid: 0, fw: 0, fu: 0, ch: 0, dr: {} }); Bank.local.earned = 0; Bank.saveLocal(); Friends.clear(); store.set('fits', []); store.set('gunsaves', []); store.set('worn', Mine.w); store.set('stats', this.zero()); store.set('sent', this.zero()); store.set('lookAt', 0); store.set('wheel', Packs.data); store.set('opt', Opt); UI.rebuild();
   },
   async load(docs) { // once, when the saved account first arrives
     const D = {}; for (const d of docs) D[d.id] = d.data() || {}; const a = D.acct, at = a ? cNum(a.at, 0, 9e15, 0) : 0; this.made = a ? cNum(a.made, 0, 9e15, 0) : 0;

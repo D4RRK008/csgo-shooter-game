@@ -25,6 +25,18 @@ service cloud.firestore {
       allow create, update: if name == 'skins' && request.auth != null && exists(/databases/$(database)/documents/owners/$(request.auth.uid))
         && request.resource.data.keys().hasOnly(['s']) && request.resource.data.s is map && request.resource.data.s.size() <= 2000;
     }
+    // The ranked leaderboard. Everyone can read it, and each player can only write their own line.
+    match /ranks/{uid} {
+      function mine() { return request.auth != null && request.auth.uid == uid; }
+      function line() {
+        let d = request.resource.data;
+        return d.keys().hasOnly(['n', 'd', 'a', 't']) && d.n is string && d.n.size() <= 16 && d.d is int && d.d >= 0 && d.d <= 4000
+          && d.a is int && d.a >= 0 && d.a <= 1000000000 && d.t is int && d.t >= 0 && d.t <= 1000000;
+      }
+      allow read: if true;
+      allow delete: if mine();
+      allow create, update: if mine() && line();
+    }
     // Everything else stays closed.
   }
 }
