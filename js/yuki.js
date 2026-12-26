@@ -1,6 +1,6 @@
 /* Yuki Claus: Mrs Claus drawn as a grown-up anime heroine. She has her own head (large layered eyes, small nose, soft jaw),
    long rose hair, a tilted Santa hat, a red coat dress with a corset belt, black tights and tall fur boots. */
-function animeHead(c, W, o = {}) { // lids: also return closed eyelids, for looks that blink
+function animeHead(c, W, o = {}) { // lids: also return closed eyelids, for looks that blink. lip: lipstick colour. sly: eye shadow colour, for heavy, half lowered lids
   const { V, RAD, skin, at, pt, tube, curve, lock, done, paint } = Clay, K = c.skin, g = (v, m, s) => Math.exp(-(((v - m) / s) ** 2)), P = 2.2;
   const H = [[0, .012, .078, .016], [.035, .03, .09, .032], [.09, .046, .097, .046], [.17, .063, .102, .06], [.27, .079, .105, .082], [.38, .089, .106, .1], [.5, .093, .106, .114], [.62, .093, .105, .12], ...W.h.filter(r => r[0] > .65)];
   const bump = (x, t) => { const a = Math.abs(x); return .0125 * g(a, 0, .0075) * g(t, .335, .03) + .005 * g(a, 0, .009) * g(t, .42, .07) + .0025 * g(a, 0, .02) * g(t, .16, .03) + .003 * g(a, .05, .02) * g(t, .28, .06); };
@@ -19,12 +19,13 @@ function animeHead(c, W, o = {}) { // lids: also return closed eyelids, for look
     L.push(strip(20, u => up(u) - .06, u => up(u) + .1 + .13 * clamp(u + .9, 0, 1.6), -1.03, 1.08, '#2a141c', .0046, 1), strip(10, u => dn(u) - .06, u => dn(u) + .015, -.1, .95, tone(K, .5), .0036, 1));
     const e = (u, v, o = .004) => V(X(u), Y(v), zAt(X(u), Y(v)) - o); for (const [u, v, U, w] of [[.84, .55, 1.32, 1.02], [.94, .3, 1.38, .66], [.6, .95, .92, 1.36]]) L.push(lock([e(u, v), e((u + U) / 2, (v + w) / 2 - .03, .0055), e(U, w, .003)], .0034, '#2a141c', { seg: 4, up: V(0, 0, -1) }));
     if (o.lids) { const sh = u => dn(u) * .62; lids.push(done([strip(16, u => dn(u) - .14, u => up(u) + .3, -1.06, 1.1, K, .0066, 4), strip(16, u => sh(u) - .1 - .06 * u, u => sh(u) + .07 + .1 * clamp(u + .6, 0, 1.6), -1, 1.12, '#2a141c', .0078, 1)], 0, .006)); }
+    if (o.sly) { const lo = u => Math.min(.4 + u * .14, up(u) - .03); L.push(strip(18, lo, u => up(u) + .34, -1, 1.06, i => tone(o.sly, [.75, 1, 1.35][i]), .0054, 3), strip(18, u => lo(u) - .07, u => lo(u) + .1 + .06 * clamp(u, 0, 1), -1.02, 1.1, '#1a0f1c', .0062, 1)); }
     S.push(tube(Array.from({ length: 9 }, (_, i) => { const u = -.7 + i * .18; return e(u, up(u) + .38, .0006); }), .0008, tone(K, .72), { n: 3 }));
     L.push(tube(curve([[-.8, 1.62], [-.2, 1.88], [.5, 1.9], [1.15, 1.52]].map(([u, v]) => e(u, v, .0015)), 8), q => .0024 * (1.1 - q * .75), tone(c.hairC, .62), { n: 4 }));
     for (let i = 0; i < 3; i++) L.push(tube([e(.42 + i * .24, -1.42, .001), e(.32 + i * .24, -1.7, .001)], .0008, tone(K, .74), { n: 3 }));
     S.push(done([place(paint(new THREE.SphereGeometry(.024, 8, 6), K).scale(.32, 1.15, .7), s * .095, HY(.42), .014, -.15, s * .35, 0)], .3), place(paint(new THREE.OctahedronGeometry(.0085), '#e3b23a'), s * .104, HY(.3), .004));
   }
-  const m = (x, t, o) => V(x, HY(t), zAt(x, HY(t)) - o), lip = '#c9384a'; // a small closed smile with red lipstick
+  const m = (x, t, o) => V(x, HY(t), zAt(x, HY(t)) - o), lip = o.lip || '#c9384a'; // a small closed smile with red lipstick
   S.push(tube([-1, -.6, -.25, 0, .25, .6, 1].map(u => m(u * .0165, .2 + u * u * .013 + (u ? .006 : 0) * (1 - Math.abs(u)), .0002)), q => .0029 * Math.sin(Math.PI * (.05 + q * .9)) + .0003, lip, { n: 6 }), tube([-.8, -.4, 0, .4, .8].map(u => m(u * .0165, .178 + u * u * .013, .0002)), q => .0036 * Math.sin(Math.PI * (.06 + q * .88)) + .0003, tone(lip, 1.15), { n: 6 }));
   L.push(tube([-1.2, -.8, -.4, 0, .4, .8, 1.2].map(u => m(u * .0165, .19 + u * u * .014, .0028)), .0009, '#5a1420', { n: 3 }));
   return { list: [head, done(S, .5, .02), done(L, 0, .012)], hp: (a, t, off = 0) => pt(ring(clamp(t, .3, 1)), a, off, P).setY(HY(t)), zAt, H, lids };

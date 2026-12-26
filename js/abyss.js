@@ -71,7 +71,7 @@ vec2 o = vec2(0.); if (uUp < .5) { vec3 v = uCam - vP; o = clamp(vec2(-v.x, v.z)
 c *= .55 + .45 * smoothstep(0., -.25, d); float rim = exp(-abs(d + .012) * 46.), glow = exp(-max(d, 0.) * 15.) * smoothstep(.36, .1, d); float in_ = smoothstep(.004, -.004, d); c = mix(vec3(1., .16, .58), c, in_) + vec3(1., .42, .78) * rim * (1.2 + uF) + vec3(1., .3, .7) * uF * .35 * in_; float a = max(in_, glow * .75 + rim); gl_FragColor = vec4(c, clamp(a, 0., 1.) * smoothstep(0., .08, uO) * smoothstep(1., .9, max(abs(vU.x), abs(vU.y)))); }` }); m.userData.u = u; return m; };
 
   return {
-    V, N, hot, NN, unit, live, own, WORLD, heartPts, portalMat,
+    V, N, hot, NN, unit, bent, join, skin, FRAG, live, own, WORLD, heartPts, portalMat,
     bubble: () => Abyss.bub ||= new THREE.MeshPhongMaterial({ color: '#ff9ad6', emissive: '#8a2468', specular: '#ffffff', shininess: 120, transparent: true, opacity: .55, depthWrite: false }),
     rig(g) { const O = own(), add = (geo, m, sh = true) => { const o = new THREE.Mesh(geo, m); o.castShadow = sh; o.userData.shared = true; g.add(o); return o; }; add(O.arms, O.flesh); for (const s of [-1, 1]) { const e = add(O.ball, O.lids, false); e.position.set(s * .0225, .046, -.045); e.scale.set(.85 * s, 1, 1.12); } },
     has(by, wid) { if (wid !== 'ak' || !by) return false; const w = by.w && by.w[1], k = w && w.id === 'ak' && w.sk || { s: (by.cfg.guns || {}).ak }; return fxOf('ak', k.s) === FX.abyss; },
