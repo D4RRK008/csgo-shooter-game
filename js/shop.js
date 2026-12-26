@@ -7,6 +7,7 @@ const Shop = {
   COST: { Mythic: 450, Legendary: 300, Epic: 180, Rare: 90, Uncommon: 60, Common: 40 }, RANK: ['Mythic', 'Legendary', 'Epic', 'Rare', 'Uncommon', 'Common'], TABS: { main: 'Bundles', x: 'Christmas CUMMANDERS' },
   SETS: [
     ['abyss', 'Heart of the Abyss', 'main', ['nerezza', 'abyss', 'fang']],
+    ['clown', 'Killer Clown', 'main', ['giggles', 'laugh', 'punch']],
     ['hunt', "Harrow's Hunt", 'main', ['harrow', 'mark', 'chop', 'hban', 'redmoon']],
     ['velvet', 'Velvet Requiem', 'main', ['vykron', 'velvet', 'vcross', 'vrose', 'tagrose']],
     ['ghost', 'Wraith Patrol', 'main', ['wraith', 'wasp', 'wcard', 'wban', 'wpfp']],

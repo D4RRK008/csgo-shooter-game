@@ -48,7 +48,7 @@ const Knife = {
     V.R.root.add(gun); // the knife follows the right hand
     const C = Math.cos(this.SL), sn = Math.sin(this.SL), at = (x, y, z) => new THREE.Vector3(x * C - z * sn, y, x * sn + z * C - .0868), Y = a => new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), a), M = claw ? this.basis([0, -1, 0], [0, 0, 1]) : this.basis([0, 1, 0], [0, 0, 1]);
     V.hold = claw ? { p: at(.032, -.0345, .0415), q: Y(-this.SL).multiply(M) } : { p: at(-.006, -.0335, .0375), q: Y(-this.SL).multiply(M) };
-    V.kind = claw ? 'claw' : (V.flip = gun.userData.flip) ? 'flip' : gun.userData.fx === FX.chop ? 'axe' : 'plain'; V.t0 = -9; V.snd = 0; V.drawn = this.pick(this.DRAW[V.kind]);
+    V.kind = claw ? 'claw' : (V.flip = gun.userData.flip) ? 'flip' : gun.userData.fx === FX.chop || gun.userData.fx && gun.userData.fx.heavy ? 'axe' : 'plain'; V.t0 = -9; V.snd = 0; V.drawn = this.pick(this.DRAW[V.kind]);
     this.start = Game.t; this.turn = 0; this.last = e.swing;
   },
   track(T, t) { // [time, position and rotation] keys, eased
