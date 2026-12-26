@@ -109,8 +109,8 @@ const GRIPS = { // where each weapon sits in the hands: [x, y, z] from the middl
 };
 const holdOf = id => id === 'p9' || id === 'mag44' ? 'pistol' : id === 'shiv' ? 'knife' : id === 'bomb' ? 'bomb' : ['frag', 'flash', 'smoke'].includes(id) ? 'nade' : 'gun';
 const SHOW = { // the lobby pose with the gun beside the head: the hand up at the shoulder, elbow low, chest turned to the gun, the other arm hanging
-  aim: new THREE.Quaternion().setFromRotationMatrix((() => { const z = new THREE.Vector3(-.3, -.94, .12).normalize(), y = new THREE.Vector3(-.94, .3, .15), x = new THREE.Vector3().crossVectors(y, z).normalize(); y.crossVectors(z, x); return new THREE.Matrix4().makeBasis(x, y, z); })()),
-  at: new THREE.Vector3(.26, .66, -.24), elbow: new THREE.Vector3(.3, -1, .1), turn: .35, wrist: new THREE.Vector3(-.36, .05, -.09), palm: new THREE.Quaternion().setFromEuler(new THREE.Euler(.12, .25, -.12)),
+  aim: new THREE.Quaternion().setFromRotationMatrix((() => { const z = new THREE.Vector3(-.24, -.95, .14).normalize(), y = new THREE.Vector3(-.95, .24, .15), x = new THREE.Vector3().crossVectors(y, z).normalize(); y.crossVectors(z, x); return new THREE.Matrix4().makeBasis(x, y, z); })()),
+  at: new THREE.Vector3(.125, .62, -.3), elbow: new THREE.Vector3(.6, -1, .1), turn: .25, wrist: new THREE.Vector3(-.36, .05, -.09), palm: new THREE.Quaternion().setFromEuler(new THREE.Euler(.12, .25, -.12)),
 };
 function poseAvatar(a, dt, o) { // o: speed, crouch, pitch, armed, air, idle, gun, show (0 to 1)
   a.phase += dt * (2 + o.speed * 1.75); const P = a.parts, J = a.joints, sw = Math.min(1, o.speed / 5), cr = o.crouch || 0, br = Math.sin(a.phase * .8), pt = clamp(o.pitch || 0, -1.4, 1.4), id = o.gun || a.gunId || 'ak', kind = o.idle && holdOf(id) === 'gun' ? 'rest' : holdOf(id), H = GRIPS[kind], toss = o.armed && kind === 'nade' ? a.toss : null, bl = o.armed ? H.blade + (toss ? toss.turn : 0) : 0, low = o.idle && kind === 'pistol'; // low: a pistol is pointed at the ground in the lobby
