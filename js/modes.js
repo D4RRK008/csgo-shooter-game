@@ -2,7 +2,7 @@
    One shot one kill. All of them are respawn matches, so Game.mode stays 'tdm' for them and Game.kind says which one it is.
    The page that runs the match keeps the rules; other pages get the result in the shared state ("mo") and only draw it. */
 const MODES = {
-  bomb: { n: 'Bomb defusal', d: 'Plant or stop the bomb. No respawns until the next round.' },
+  bomb: { n: 'Defuse', d: 'Plant or stop the bomb. No respawns until the next round.' },
   tdm: { n: 'Team deathmatch', d: 'Every kill is a point. First team to 40.', lim: 40, t: 300 },
   front: { n: 'Frontline', d: 'Deathmatch where each team always comes back at its own base. First to 50.', lim: 50, t: 420 },
   dom: { n: 'Domination', d: 'Take and hold flags A, B and C. Each flag you hold keeps scoring. First to 200.', lim: 200, t: 420 },
