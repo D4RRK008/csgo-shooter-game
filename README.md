@@ -1,4 +1,4 @@
-# Cummand
+# Defuse
 
 An 18+ round-based shooter that runs in the browser, with low-poly characters, bomb defusal and deathmatch. **It has graphic blood and dismemberment (which can be turned down in Settings) and is for adults only.**
 
@@ -15,11 +15,11 @@ Then go to http://localhost:8000. The first load needs an internet connection, b
 ## What's in it
 
 - Bomb defusal, team deathmatch, Frontline, Domination, Hardpoint, Kill confirmed, Gun game and One shot one kill against bots, from easy to brutal
-- Nine weapons with aim down sights, reload and inspect animations
+- Ten weapons with aim down sights, reload and inspect animations
 - Weapon crates that only hold weapon skins, and a shop with skin bundles: a character with matching weapons, cards and banners. Both cost Scrap, which is earned by playing and can't be bought
 - A Weapons menu, a Locker and a player profile
 - Touch controls for phones
-- A New Year lobby (a rooftop party with fireworks) and loading screen. To put them away, remove `class="newyear"` from `<body>` in `index.html`, and change `logo-newyear.webp` to `logo.webp` there. The Christmas lobby is still in `js/xmas.js`: load it in place of `js/newyear.js`, with `class="xmas"` and `logo-christmas.webp`
+- A New Year lobby (a rooftop party with fireworks) and loading screen. To put them away, remove `class="newyear"` from `<body>` in `index.html`. The Christmas lobby is still in `js/xmas.js`: load it in place of `js/newyear.js`, with `class="xmas"`
 
 ## Accounts
 

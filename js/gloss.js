@@ -3,7 +3,7 @@
    it already is, so plush and cloth stay soft. All of it is added to the materials the guns already have. */
 const Gloss = {
   W: .0062, // how wide a rounded edge is
-  PLAIN: { ak: '#74441f', breach: '#6a3e20', long: '#4b5039', hog: '#474c38', kite: '#3b3a34', wasp: '#2f3237', p9: '#2b2d31', mag44: '#8b8f94', shiv: '#25262a' }, // what plain guns are fitted with
+  PLAIN: { ak: '#74441f', stg: '#6d4122', breach: '#6a3e20', long: '#4b5039', hog: '#474c38', kite: '#3b3a34', wasp: '#2f3237', p9: '#2b2d31', mag44: '#8b8f94', shiv: '#25262a' }, // what plain guns are fitted with
   GLSL: `varying vec3 vGP, vGE; varying mat3 vGN;
     float gh( vec3 p ) { p = fract( p * .1031 ); p += dot( p, p.zyx + 31.32 ); return fract( ( p.x + p.y ) * p.z ); }
     float gn3( vec3 p ) { vec3 i = floor( p ), f = fract( p ); f = f * f * ( 3. - 2. * f ); return mix( mix( mix( gh( i ), gh( i + vec3( 1., 0., 0. ) ), f.x ), mix( gh( i + vec3( 0., 1., 0. ) ), gh( i + vec3( 1., 1., 0. ) ), f.x ), f.y ), mix( mix( gh( i + vec3( 0., 0., 1. ) ), gh( i + vec3( 1., 0., 1. ) ), f.x ), mix( gh( i + vec3( 0., 1., 1. ) ), gh( i + 1. ), f.x ), f.y ), f.z ); }\n`,

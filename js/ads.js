@@ -1,7 +1,7 @@
 /* Aim down sights: the weapon comes up to your eye, the view zooms a little and shots land closer together, but you move slower. */
 const Ads = {
   k: 0, on: false, tog: false, id: null, // k: 0 at the hip, 1 fully aimed
-  S: { ak: [.7, .2, -.4], kite: [.6, .2, -.36], hog: [.74, .3, -.42], wasp: [.78, .16, -.38], breach: [.82, .2, -.4], p9: [.84, .13, -.5], mag44: [.8, .16, -.5] }, // zoom, seconds to aim, distance from the eye
+  S: { ak: [.7, .2, -.4], stg: [.7, .2, -.4], kite: [.6, .2, -.36], hog: [.74, .3, -.42], wasp: [.78, .16, -.38], breach: [.82, .2, -.4], p9: [.84, .13, -.5], mag44: [.8, .16, -.5] }, // zoom, seconds to aim, distance from the eye
   can(e) { return !!e && e.alive && e.held === e.cur && !!this.S[e.cur] && !e.reload && !e.use && !e.planting && !Game.third && !UI.screen && Game.phase !== 'over'; },
   get hold() { return !TOUCH && Opt.aim !== 'press'; },
   input(e, press) { // once per step for the player

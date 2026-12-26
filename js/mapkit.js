@@ -29,7 +29,7 @@ window.MapKit = (() => {
     return p;
   }
   function clean(o) {
-    if (!o || typeof o !== 'object' || !Array.isArray(o.p)) throw Error('This is not a Cummand map.');
+    if (!o || typeof o !== 'object' || !Array.isArray(o.p)) throw Error('This is not a Defuse map.');
     if (o.p.length > MAXPARTS) throw Error(`This map has more than ${MAXPARTS} parts.`);
     return { n: text(o.n, 32) || 'Untitled map', w: int(o.w, 16, MAXW, 56), d: int(o.d, 16, MAXD, 44), sky: Object.hasOwn(SKIES, o.sky) ? o.sky : 'sunset', gm: int(o.gm, 0, MATS.length - 1, 0), gc: hex(o.gc || ''), p: o.p.map(q => part(Array.isArray(q) ? { k: q[0], x: q[1], z: q[2], w: q[3], d: q[4], y: q[5], h: q[6], m: q[7], c: q[8] ? '#' + q[8] : '', r: q[9], n: q[10] } : q)) };
   }

@@ -1,5 +1,5 @@
 /* Weapons menu: every weapon by type, the skins you own for it, and which one you hold in the lobby. */
-const RACK = [[['Sidearms', ['p9', 'mag44']], ['Melee', ['shiv']]], [['SMGs', ['wasp']], ['Shotguns', ['breach']]], [['Rifles', ['ak', 'kite']]], [['Sniper rifles', ['long']], ['Machine guns', ['hog']]]];
+const RACK = [[['Sidearms', ['p9', 'mag44']], ['Melee', ['shiv']]], [['SMGs', ['wasp']], ['Shotguns', ['breach']]], [['Rifles', ['ak', 'kite', 'stg']]], [['Sniper rifles', ['long']], ['Machine guns', ['hog']]]];
 const heldGun = c => { const g = c && c.guns || {}; return SKINNABLE.includes(g.hold) ? g.hold : g.ak ? 'ak' : LONGGUNS.find(i => g[i]) || 'ak'; }; // kept with the gun skins, so it stays when you change character
 const handGun = (a, c) => { const id = heldGun(c), m = gunMesh(id, c.gun, (c.guns || {})[id], true); m.scale.setScalar(HS); a.hand.add(m); a.gunId = id; return m; };
 const Armory = {

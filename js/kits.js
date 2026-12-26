@@ -2,7 +2,7 @@
    switch in a match; it changes at once while you are fresh from a spawn, otherwise on the next one. Bomb defusal keeps buying weapons, and
    the modes that hand out weapons ignore loadouts. In online matches everyone sends their pick and the page that runs the match hands it out. */
 const Kits = {
-  PRI: ['ak', 'kite', 'wasp', 'breach', 'hog', 'long'], SEC: ['p9', 'mag44'], NADES: [['frag', 'flash'], ['frag', 'smoke'], ['flash', 'smoke']],
+  PRI: ['ak', 'kite', 'wasp', 'breach', 'hog', 'long', 'stg'], /* saved loadouts keep the number, so new guns go last */ SEC: ['p9', 'mag44'], NADES: [['frag', 'flash'], ['frag', 'smoke'], ['flash', 'smoke']],
   PERKS: [['reload', 'Quick hands', 'Reload 25% faster'], ['fast', 'Light feet', 'Move 7% faster'], ['nades', 'Full pockets', 'Two of each grenade'], ['ammo', 'Scavenger', 'Kills refill your spare ammo'], ['helm', 'Helmet', 'Your head is armoured too']],
   DEF: [['Assault', [0, 0, 0, 0]], ['Close range', [2, 0, 0, 1]], ['Breacher', [3, 1, 2, 4]], ['Support', [4, 0, 1, 2]], ['Sniper', [5, 1, 1, 3]]], BOTS: [0, 0, 1, 1, 2, 3, 4, 5], told: false, from: 'menu',
   get on() { return Game.state === 'play' && Game.mode === 'tdm' && !Modes.fixed && !!Game.me; },

@@ -3,7 +3,7 @@
 const FP = {
   ghost: new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false }), // unseen, but still casts a shadow
   // where the left hand holds each long gun: [z, half width, underside height, gap from hand centre to wrist, sideways reach of the arm]
-  fore: { ak: [-.36, .029, 0, .003, -.4], kite: [-.36, .03, .012, .003, -.4], long: [-.32, .027, -.001, .003, -.4], breach: [-.35, .031, -.02, .003, -.4], hog: [-.43, .027, -.001, .003, -.4], wasp: [-.226, .031, -.003, .003, -.55] },
+  fore: { ak: [-.36, .029, 0, .003, -.4], stg: [-.4, .025, .024, .003, -.4], kite: [-.36, .03, .012, .003, -.4], long: [-.32, .027, -.001, .003, -.4], breach: [-.35, .031, -.02, .003, -.4], hog: [-.43, .027, -.001, .003, -.4], wasp: [-.226, .031, -.003, .003, -.55] },
   wrist: { p9: [.003, .004], mag44: [.003, .016], shiv: [.023], frag: [.004], flash: [.011], smoke: [.013], bomb: [.008, .01] }, // gap from hand centre to wrist, right and left
   join(p, d, t) { const D = new THREE.Vector3(...d).normalize(); return { at: [p[0] + D.x * t, p[1] + D.y * t, p[2] + D.z * t], to: [p[0] + D.x * 2, p[1] + D.y * 2, p[2] + D.z * 2] }; },
   box(L, x0, x1, y0, y1, z0, z1, c) { L.push(Bx(x1 - x0, y1 - y0, z1 - z0, (x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2, c, 0, 0, 0, .0045)); },

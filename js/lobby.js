@@ -1,5 +1,5 @@
 /* Lobby: you stand in the depot yard, with your friends beside you when you're in a party. */
-const SPOTS = [[-1, -.55], [1, -.55]], LONGGUNS = ['ak', 'kite', 'hog', 'long', 'wasp', 'breach'];
+const SPOTS = [[-1, -.55], [1, -.55]], LONGGUNS = ['ak', 'kite', 'stg', 'hog', 'long', 'wasp', 'breach'];
 const Lobby = {
   bodies: [], plates: [],
   get on() { return UI.screen === 'menu' && Game.state === 'menu'; }, get count() { return this.bodies.length; },

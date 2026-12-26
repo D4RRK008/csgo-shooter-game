@@ -1,5 +1,5 @@
 /* Gun skins. cfg.guns[id] = { c: part colours, p: side-view paint grid }. Paint is projected onto the model from the side. */
-const GW = 48, GH = 18, GPART = { a: 'Accent', d: 'Body', k: 'Metal', t: 'Grip', s: 'Steel' }, GBASE = { k: '#1c1d20', d: '#3a3c42', t: '#7a4a28', s: '#b8bcc0' }, SKINNABLE = ['ak', 'kite', 'hog', 'long', 'wasp', 'breach', 'p9', 'mag44', 'shiv'];
+const GW = 48, GH = 18, GPART = { a: 'Accent', d: 'Body', k: 'Metal', t: 'Grip', s: 'Steel' }, GBASE = { k: '#1c1d20', d: '#3a3c42', t: '#7a4a28', s: '#b8bcc0' }, SKINNABLE = ['ak', 'kite', 'stg', 'hog', 'long', 'wasp', 'breach', 'p9', 'mag44', 'shiv'];
 const gunBox = id => { const B = GUNS[id], f = (i, s, m) => Math[m](...B.map(b => b[i] + s * b[i - 3] / 2)); return { z0: f(5, -1, 'min'), z1: f(5, 1, 'max'), y0: f(4, -1, 'min'), y1: f(4, 1, 'max') }; };
 const gunTexes = new WeakMap();
 function gunTex(p) { let t = gunTexes.get(p); if (!t) { const c = document.createElement('canvas'); c.width = GW * 4; c.height = GH * 4; t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.magFilter = t.minFilter = THREE.NearestFilter; t.generateMipmaps = false; gunTexes.set(p, t); drawGunTex(p); } return t; }
