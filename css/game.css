@@ -456,3 +456,4 @@ body.touch #stimk{display:none}
 @media(max-width:560px){.rkt{grid-template-columns:minmax(0,1fr)}#ranks header{flex-wrap:wrap}#ranks header .seg{order:3;width:100%}#ranks header .seg button{min-width:0;flex:1}}
 @media(max-width:480px){#shop .paper #sptabs button{font-size:13px;padding:4px 2px}}
 #drgrid .card,#drgrid .banner{object-fit:cover;object-position:79% 50%}
+#touch #t-view{left:calc(var(--l) + 224px)}@media(orientation:portrait) and (max-width:760px){#touch #t-view{top:112px;left:calc(var(--l) + 154px)}}
