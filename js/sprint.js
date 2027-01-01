@@ -1,5 +1,5 @@
 /* Tactical sprint, in the Arcade modes only: a short, faster burst that empties a bar and fills up again. Bomb defusal keeps its normal pace,
-   where Shift walks quietly. Keyboard: hold Shift while moving forward. Phones: push the stick up past its ring, or tap the sprint button. Bots use it on open ground. */
+   where Shift walks quietly. Keyboard: hold Shift while moving, in any direction but backwards. Phones: push the stick up past its ring, or tap the sprint button. Bots use it on open ground. */
 const Sprint = {
   FAST: 1.45, TAC: 4, REST: 7, tap: false, lift: false, spent: false, shot: 0, k: 0, told: false, // times as fast; seconds a full bar lasts; seconds to fill it again
   get live() { return Game.state === 'play' && Game.mode === 'tdm'; },
@@ -9,7 +9,7 @@ const Sprint = {
   },
   stop(e) { e.tac = 0; if (e === Game.me) this.tap = false; },
   step(e, c, dt) {
-    const g = Game, me = e === g.me && !e.bot, n = Math.hypot(c.wx, c.wz), fwd = n > .3 && (c.wx * -Math.sin(e.yaw) + c.wz * -Math.cos(e.yaw)) / n > .45; let want; e.stam ??= 1;
+    const g = Game, me = e === g.me && !e.bot, n = Math.hypot(c.wx, c.wz), fwd = n > .3 && (c.wx * -Math.sin(e.yaw) + c.wz * -Math.cos(e.yaw)) / n > -.3; let want; e.stam ??= 1;
     if (me) { if (e.stam > .98) this.spent = false; want = this.tap || this.lift && !this.spent || !TOUCH && (K.ShiftLeft || K.ShiftRight); if (!TOUCH) c.walk = false; } else want = !!e.bot && !e.ai.tgt && !e.ai.nade && !e.ai.wantUse && e.ai.path.length - e.ai.pi > (e.tac ? 4 : 12) && (e.tac || e.stam > .9);
     const can = want && fwd && !c.crouch && e.cr < .3 && !e.use && !e.reload && !e.scoped && Math.abs(e.lean || 0) < .3 && !(me && (Ads.on || M.l && !e.tac || this.shot)) && g.phase !== 'over' && g.t - (e.lastS || -9) > .25 && e.stam > 0 && (e.tac || e.stam > .18);
     if (can) { if (!e.tac && me) { Inspect.stop(); Snd.noise(null, .12, .2, 700, 1, 'bandpass'); } e.tac = 1; e.stam = Math.max(0, e.stam - dt / this.TAC); e.tacR = g.t + 1; c.walk = false; }

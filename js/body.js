@@ -134,6 +134,7 @@ function poseAvatar(a, dt, o) { // o: speed, crouch, pitch, armed, air, idle, gu
     else { q.setFromEuler(new THREE.Euler(pt * .5 + 1.9, bl, .3, 'YXZ')); L.set(-.1, -.12, -.3); if (toss) L.lerp(_v2.set(-.14, .06, -.42), toss.aim); L.applyQuaternion(aim).add(C); if (toss) L.lerp(_v2.set(-.07, .06, -.02).applyQuaternion(aim).add(g), toss.l); }
     if (sh) { q.slerp(SHOW.palm, sh); L.lerp(SHOW.wrist, sh); L.x -= Math.sin(sh * Math.PI) * .1; } f = reachTo(P.armL, J.foreL, L, _v4.set(-.7, -1 + sh * .9, .2 + sh * .7)).clone().invert(); J.palmL.quaternion.copy(f).multiply(q);
   } else { const s = Math.sin(a.phase) * sw * .8; for (const [arm, fore, hand, k] of [[P.armR, J.foreR, J.palmR, 1], [P.armL, J.foreL, J.palmL, -1]]) { arm.rotation.set(-k * s + .05, 0, k * (.13 + br * .008)); fore.rotation.set(.22 + sw * .75, 0, k * -.04); hand.rotation.set(0, 0, 0); } }
+  if (a.mv) Moves.pose(a);
   if (a.wings) a.wings.forEach((w, i) => { w.rotation.y = (i ? -1 : 1) * (.42 + Math.sin(a.phase * .55) * .13 + sw * .25); w.rotation.x = Math.sin(a.phase * .55 + .6) * .05; });
   if (a.tails) a.tails.forEach((w, i) => { w.rotation.x = -.14 - sw * .75 - Math.sin(a.phase * .9 + i) * (.05 + sw * .1); w.rotation.z = Math.sin(a.phase * .6 + i * 1.7) * .07; });
   a.body.position.y = o.idle ? br * .002 : 0;
